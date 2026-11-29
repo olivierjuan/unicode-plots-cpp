@@ -18,10 +18,9 @@ jobs:
       - uses: actions/checkout@v4
 
       # `add_subdirectory(../rich-cpp)` in CMakeLists.txt: the sibling checkout.
-      - uses: actions/checkout@v4
-        with:
-          repository: olivierjuan/rich-cpp
-          path: ../rich-cpp
+      # `actions/checkout` refuses paths outside the workspace, so clone it.
+      - name: Checkout rich-cpp
+        run: git clone --depth 1 https://github.com/olivierjuan/rich-cpp ../rich-cpp
 
       - name: Configure
         shell: bash
@@ -80,10 +79,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/checkout@v4
-        with:
-          repository: olivierjuan/rich-cpp
-          path: ../rich-cpp
+      # `add_subdirectory(../rich-cpp)` needs the sibling; `actions/checkout`
+      # refuses paths outside the workspace, so clone it.
+      - name: Checkout rich-cpp
+        run: git clone --depth 1 https://github.com/olivierjuan/rich-cpp ../rich-cpp
 
       - name: Clone the Julia reference checkout
         run: |
