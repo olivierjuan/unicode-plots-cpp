@@ -19,7 +19,7 @@ struct Pt {
 inline int ctz4(unsigned char v) {
     int n = 0;
     while ((v & 1u) == 0u) {
-        v = unsigned char(v >> 1);
+        v = static_cast<unsigned char>(v >> 1);
         ++n;
     }
     return n;
@@ -339,7 +339,7 @@ std::vector<std::vector<Pt>> trace_level(const std::vector<double>& A, int nx, i
     while (cells.first(xi, yi, cell)) {
         std::vector<Pt> curve;
         const unsigned char crossing = cell == NWSE ? NW_ : (cell == NESW ? NE_ : cell);
-        const unsigned char start_edge = unsigned char(1) << ctz4(crossing);
+        const unsigned char start_edge = static_cast<unsigned char>(1u << ctz4(crossing));
         curve.push_back(interp_edge(A, nx, x, y, xi, yi, start_edge, level, xstep, ystep));
         const std::size_t sx = xi, sy = yi;
         const auto end =
