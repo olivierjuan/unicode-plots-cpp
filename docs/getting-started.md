@@ -41,6 +41,7 @@ This produces:
 | Target | Output |
 | --- | --- |
 | `unicodeplots_core` | static library |
+| `unicodeplots_unit` | Catch2 unit tests (no fixtures needed) |
 | `unicodeplots_ref` | reference-suite runner |
 | `example_<name>` | one executable per file in `examples/` |
 
@@ -49,12 +50,16 @@ Useful switches:
 | Option | Default | Effect |
 | --- | --- | --- |
 | `UNICODEPLOTS_BUILD_EXAMPLES` | `ON` | build `examples/*.cpp` |
-| `UNICODEPLOTS_BUILD_TESTS` | `ON` | build the reference runner |
+| `UNICODEPLOTS_BUILD_TESTS` | `ON` | build `unicodeplots_unit` and `unicodeplots_ref` |
 | `UNICODEPLOTS_USE_CONAN` | `OFF` | resolve rich-cpp with `find_package(rich)` instead of `add_subdirectory(../rich-cpp)` |
 
 ```bash
 cmake -S . -B build -DUNICODEPLOTS_BUILD_EXAMPLES=OFF -DUNICODEPLOTS_BUILD_TESTS=OFF
 ```
+
+`UnicodePlots.jl/` is **not** needed to build or to pass the unit tests: the
+reference fixtures are read at run time, and the `references` CTest entry is only
+registered when `UnicodePlots.jl/assets` exists. See [Testing](testing.md).
 
 ## Install
 

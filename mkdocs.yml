@@ -31,6 +31,3 @@ markdown_extensions:
       permalink: true
   - codehilite:
       guess_lang: false
-
-not_in_nav: |
-  README.md

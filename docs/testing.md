@@ -4,7 +4,34 @@ Correctness is defined against the Julia package: the vendored checkout in
 `UnicodePlots.jl/` (v3.9.0, commit `096a5ec`) contains the reference outputs
 under `UnicodePlots.jl/assets/`.
 
-## Running the suite
+## Two suites
+
+| Suite | Target | Needs `UnicodePlots.jl/` | Registered as |
+| --- | --- | --- | --- |
+| Unit tests (Catch2) | `unicodeplots_unit` | no | `unit` |
+| Reference suite | `unicodeplots_ref` | yes, at run time | `references` |
+
+The unit tests cover the pure helpers — colours, number formatting, scales,
+markers, borders, canvas geometry, plot construction and `savefig` — and run in
+any checkout. The reference suite compares rendered output byte-for-byte with
+the Julia 3.9.0 fixtures.
+
+Because the assets are only read at run time, a clone **without**
+`UnicodePlots.jl/` still configures, builds and passes `ctest`: the `references`
+test is registered only when `UnicodePlots.jl/assets` exists.
+
+## Unit tests
+
+```bash
+cmake -S . -B build
+cmake --build build --config Release --target unicodeplots_unit
+./build/Release/unicodeplots_unit
+```
+
+Catch2 is fetched at configure time (v3.5.2) and is a test-only dependency:
+nothing in the library or the installed package references it.
+
+## Reference suite
 
 ```bash
 cmake -S . -B build
@@ -20,7 +47,7 @@ pass 677 fail 31
 
 It exits non-zero when any case fails, so it drops straight into CI.
 
-Via CTest:
+Via CTest (both suites, when the assets are present):
 
 ```bash
 ctest --test-dir build -C Release --output-on-failure
@@ -71,6 +98,21 @@ broken oracle.
 3. Add a `reg(out, "<family>", "<name>", lambda)` call in the matching
    `tests/cases_*.cpp`.
 4. Rebuild and run the runner; the new case must pass in both colour modes.
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs four jobs:
+
+| Job | Matrix | What it proves |
+| --- | --- | --- |
+| `build` | Linux, Windows, macOS | a plain checkout configures, builds, passes the unit tests, runs all 13 examples, installs and is consumable through `find_package` |
+| `reference` | Linux | the Julia fidelity gate (`pass 677 fail 31`) |
+| `docs` | Linux | `mkdocs build --strict` |
+
+The `build` job never clones `UnicodePlots.jl`; it checks out `rich-cpp` beside
+the workspace so `add_subdirectory(../rich-cpp)` resolves. The `reference` job
+clones `JuliaPlots/UnicodePlots.jl` at `096a5ec` and pins the tally, so a change
+in rendered output fails the build instead of silently drifting.
 
 ## Sanitizers
 

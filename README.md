@@ -2,7 +2,7 @@
 
 C++20 port of [UnicodePlots.jl](https://github.com/JuliaPlots/UnicodePlots.jl)
 **v3.9.0** — braille, block and ASCII plots in the terminal, built on
-[rich-cpp](https://github.com/wsvincent/rich-cpp). No third-party dependencies
+[rich-cpp](https://github.com/olivierjuan/rich-cpp). No third-party dependencies
 beyond rich-cpp.
 
 ```cpp
@@ -46,13 +46,23 @@ Requires a C++20 compiler, CMake 3.20+, and rich-cpp checked out at `../rich-cpp
 ## Test
 
 ```bash
-./build/Release/unicodeplots_ref --root UnicodePlots.jl/assets
-# pass 677 fail 31
+ctest --test-dir build -C Release --output-on-failure
 ```
 
-708 reference cases generated from the Julia 3.9.0 outputs; the 31 remaining
-differences are sub-pixel rasterisation ties, a 1-ulp libm difference and one
-internally inconsistent Julia fixture. See `docs/testing.md`.
+Two suites: Catch2 unit tests (no fixtures needed) and 708 reference cases
+generated from the Julia 3.9.0 outputs. The reference suite needs the vendored
+checkout and reports `pass 677 fail 31`; the 31 remaining differences are
+sub-pixel rasterisation ties, a 1-ulp libm difference and one internally
+inconsistent Julia fixture. A clone without `UnicodePlots.jl/` builds and tests
+green — see [`docs/testing.md`](docs/testing.md).
+
+## Continuous integration
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) builds on Linux, Windows
+and macOS from a plain checkout (no `UnicodePlots.jl`), runs the unit tests, all
+13 examples and a downstream `find_package` smoke test. Separate jobs run the
+Julia reference suite (tally pinned to `pass 677 fail 31`) and `mkdocs build
+--strict`.
 
 ## Documentation
 

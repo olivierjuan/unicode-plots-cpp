@@ -1,0 +1,116 @@
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  # Builds and tests a plain checkout: no UnicodePlots.jl, no Julia, no assets.
+  build:
+    name: build (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+          - os: ubuntu-latest
+          - os: macos-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # `add_subdirectory(../rich-cpp)` in CMakeLists.txt: the sibling checkout.
+      - uses: actions/checkout@v4
+        with:
+          repository: olivierjuan/rich-cpp
+          path: ../rich-cpp
+
+      - name: Configure
+        shell: bash
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        shell: bash
+        run: cmake --build build --config Release
+
+      # Only the Catch2 unit tests are registered here: the reference suite is
+      # skipped because UnicodePlots.jl/assets is absent.
+      - name: Unit tests
+        shell: bash
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Examples
+        shell: bash
+        run: |
+          set -e
+          shopt -s nullglob
+          bins=(build/Release/example_*.exe build/example_*)
+          for b in "${bins[@]}"; do
+            echo "== $b"
+            "$b" > /dev/null
+          done
+          echo "ran ${#bins[@]} examples"
+          test ${#bins[@]} -gt 0
+
+      - name: Install
+        shell: bash
+        run: cmake --install build --prefix build/install --config Release
+
+      - name: Downstream find_package smoke test
+        shell: bash
+        run: |
+          set -e
+          cmake -B build/smoke -S examples/find_package_smoke \
+                -DCMAKE_PREFIX_PATH="$(pwd)/build/install" -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/smoke --config Release
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            cp build/install/bin/rich_core.dll build/smoke/Release/
+            ./build/smoke/Release/smoke_test.exe
+          elif [[ "$RUNNER_OS" == "macOS" ]]; then
+            DYLD_LIBRARY_PATH="$(pwd)/build/install/lib:$DYLD_LIBRARY_PATH" \
+              ./build/smoke/smoke_test
+          else
+            LD_LIBRARY_PATH="$(pwd)/build/install/lib:$LD_LIBRARY_PATH" \
+              ./build/smoke/smoke_test
+          fi
+
+  # Fidelity gate: needs the Julia reference checkout, so it is a separate job
+  # and the build job above stays independent of it.
+  reference:
+    name: reference suite
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: olivierjuan/rich-cpp
+          path: ../rich-cpp
+
+      - name: Clone the Julia reference checkout
+        run: |
+          git clone https://github.com/JuliaPlots/UnicodePlots.jl UnicodePlots.jl
+          git -C UnicodePlots.jl checkout 096a5ec
+
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release
+
+      - name: Run the reference suite
+        run: |
+          set -e
+          ./build/unicodeplots_ref --root UnicodePlots.jl/assets | tee ref.log
+          grep -q "pass 677 fail 31" ref.log
+
+  docs:
+    name: docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Install mkdocs
+        run: pip install -r docs/requirements.txt
+      - name: Build the site
+        run: mkdocs build --strict

@@ -43,6 +43,30 @@ target_include_directories(unicodeplots_core PUBLIC
 target_link_libraries(unicodeplots_core PUBLIC rich_core)
 
 if (UNICODEPLOTS_BUILD_TESTS)
+  enable_testing()
+
+  # Catch2 is a test-only dependency: nothing in the library or the installed
+  # package references it.
+  include(FetchContent)
+  FetchContent_Declare(Catch2
+    GIT_REPOSITORY https://github.com/catchorg/Catch2.git
+    GIT_TAG v3.5.2)
+  FetchContent_MakeAvailable(Catch2)
+
+  # Unit tests: no reference fixtures needed, so they run anywhere.
+  add_executable(unicodeplots_unit
+    tests/unit/test_common.cpp
+    tests/unit/test_canvas.cpp
+    tests/unit/test_plot.cpp
+    tests/unit/test_savefig.cpp
+  )
+  target_link_libraries(unicodeplots_unit PRIVATE unicodeplots_core Catch2::Catch2WithMain)
+  add_test(NAME unit COMMAND unicodeplots_unit)
+
+  # Reference suite: needs the vendored Julia checkout. The runner builds
+  # without it (the assets are read at run time), but the test is only
+  # registered when they are present, so a clone without UnicodePlots.jl
+  # still configures, builds and tests cleanly.
   add_executable(unicodeplots_ref
     tests/ref_main.cpp
     tests/cases_plot.cpp
@@ -67,7 +91,11 @@ if (UNICODEPLOTS_BUILD_TESTS)
   )
   target_link_libraries(unicodeplots_ref PRIVATE unicodeplots_core)
 
-  add_test(NAME references COMMAND unicodeplots_ref --root ${CMAKE_CURRENT_SOURCE_DIR}/UnicodePlots.jl/assets)
+  set(UNICODEPLOTS_ASSETS ${CMAKE_CURRENT_SOURCE_DIR}/UnicodePlots.jl/assets)
+  if (EXISTS ${UNICODEPLOTS_ASSETS})
+    add_test(NAME references
+             COMMAND unicodeplots_ref --root ${UNICODEPLOTS_ASSETS})
+  endif()
 endif()
 
 if (UNICODEPLOTS_BUILD_EXAMPLES)

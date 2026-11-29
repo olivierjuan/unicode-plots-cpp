@@ -7,7 +7,7 @@ plots, heatmaps, contour plots, surfaces, isosurfaces, polar plots and spy
 plots straight into the terminal using Braille, block, ASCII, dot, density,
 heatmap and octant canvases.
 
-The rendering layer is [rich-cpp](https://github.com/wsvincent/rich-cpp) —
+The rendering layer is [rich-cpp](https://github.com/olivierjuan/rich-cpp) —
 the C++ port of Python *rich* — which supplies the ANSI colour and Unicode
 width handling. There are **no other third-party dependencies**.
 
