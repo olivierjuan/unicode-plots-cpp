@@ -1,0 +1,129 @@
+function surfaceplot(
+        x::AbstractVecOrMat,
+        y::AbstractVecOrMat,
+        A::Union{Function, AbstractVecOrMat};
+        zscale::Union{Symbol, Function, NTuple} = KEYWORDS.zscale,
+        canvas::Type = KEYWORDS.canvas,
+        colormap = KEYWORDS.colormap,
+        kw...,
+    )
+    pkw, okw = split_plot_kw(kw)
+    X, Y = if x isa AbstractVector && y isa AbstractVector && !(A isa AbstractVector)
+        meshgrid(x, y)
+    else
+        x, y
+    end
+    H = A isa Function ? A.(X, Y) : A
+    ex, ey = map(collect ∘ extrema, (x, y))
+    eh = collect(nanless_extrema(H))
+    if (aspect = zscale ≡ :aspect) || zscale isa NTuple
+        mh, Mh = eh
+        mz, Mz = ez = if aspect
+            only(diff(ex)) > only(diff(ey)) ? ex : ey
+        else
+            zscale
+        end
+        Z = @. (H - mh) * ((Mz - mz) / (Mh - mh)) + mz
+    elseif zscale isa Function
+        ez = zscale.(eh)
+        Z = zscale.(H)
+    elseif zscale ≡ :identity
+        ez = eh
+        Z = H
+    else
+        throw(ArgumentError("zscale=$zscale not understood"))
+    end
+    plot = Plot(
+        ex,
+        ey,
+        ez,
+        canvas;
+        projection = KEYWORDS.projection,
+        labels = false,
+        colormap,
+        pkw...,
+    )
+    return surfaceplot!(plot, X, Y, Z, H; colormap, okw...)
+end
+@doc (@doc surfaceplot) function surfaceplot!(
+        plot::Plot{<:Canvas},
+        X::AbstractVecOrMat,  # support AbstractVector for `Plots.jl`
+        Y::AbstractVecOrMat,
+        Z::AbstractVecOrMat,
+        H::Union{AbstractVecOrMat, Nothing} = nothing;
+        color::UserColorType = nothing,  # NOTE: `nothing` as default (uses a colormap), but allow a single color
+        colormap = KEYWORDS.colormap,
+        lines::Bool = false,
+        zlim = KEYWORDS.zlim,
+        kw...,
+    )
+    H = something(H, Z)
+    length(X) == length(Y) == length(Z) == length(H) ||
+        throw(DimensionMismatch("`X`, `Y`, `Z` and `H` must have same length"))
+    cmapped = color ≡ nothing
+    color = ansi_color(color ≡ :auto ? next_color!(plot) : color)
+    plot.cmap.lim = (mh, Mh) = is_auto(zlim) ? nanless_extrema(H) : zlim
+    plot.cmap.callback = callback = colormap_callback(colormap)
+    plot.cmap.bar |= cmapped
+    F = float(promote_type(eltype(X), eltype(Y), eltype(Z)))
+    if (
+            lines &&
+                cmapped &&
+                X isa AbstractMatrix &&
+                Y isa AbstractMatrix &&
+                Z isa AbstractMatrix &&
+                H isa AbstractMatrix
+        )
+        m, n = size(X)
+        col_cb = h -> callback(h, mh, Mh)
+        buf = MMatrix{4, 2, F}(undef)
+        incs = (0, 0, 1, 0), (0, 0, 0, 1), (0, 0, 1, 1), (1, 0, 0, 1)
+        @inbounds for j in axes(X, 2), i in axes(X, 1)
+            for inc in incs
+                (i1 = i + inc[1]) > m && continue
+                (j1 = j + inc[2]) > n && continue
+                (i2 = i + inc[3]) > m && continue
+                (j2 = j + inc[4]) > n && continue
+                plot.projection(
+                    @SMatrix(
+                        [
+                            X[i1, j1] X[i2, j2]
+                            Y[i1, j1] Y[i2, j2]
+                            Z[i1, j1] Z[i2, j2]
+                            1 1
+                        ]
+                    ),
+                    buf,
+                )
+                lines!(
+                    plot.graphics,
+                    buf[1, 1],
+                    buf[2, 1],
+                    buf[1, 2],
+                    buf[2, 2],
+                    H[i1, j1],
+                    false,
+                    H[i2, j2],
+                    col_cb,
+                )
+            end
+            (i == m || j == n) && points!(
+                plot,
+                X[i, j],
+                Y[i, j],
+                Z[i, j];
+                color = cmapped ? col_cb(H[i, j]) : color,
+            )
+        end
+    else
+        npts = length(H)
+        colors = if cmapped
+            map(h -> callback(h, mh, Mh), vec(H))
+        else
+            fill(color, npts)
+        end
+        points!(plot, vec(X), vec(Y), vec(Z), colors, falses(npts))
+    end
+    return plot
+end
+surfaceplot(A::AbstractMatrix; kw...) = surfaceplot(axes(A, 1), axes(A, 2), A; kw...)

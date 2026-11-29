@@ -1,0 +1,36 @@
+site_name: UnicodePlots for C++
+site_description: >-
+  C++20 port of UnicodePlots.jl 3.9.0 — braille, block and ascii plots in the
+  terminal, built on rich-cpp.
+docs_dir: docs
+
+theme:
+  name: readthedocs
+  highlightjs: true
+
+nav:
+  - Home: index.md
+  - Getting started: getting-started.md
+  - Tutorial: tutorial.md
+  - Canvases: canvases.md
+  - Plots: plots.md
+  - Colormaps: colormaps.md
+  - Colors and text: colors.md
+  - API reference: api.md
+  - Examples: examples.md
+  - Conan 2 package: conan.md
+  - Testing: testing.md
+  - Julia parity: parity.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - tables
+  - toc:
+      permalink: true
+  - codehilite:
+      guess_lang: false
+
+not_in_nav: |
+  README.md

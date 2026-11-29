@@ -1,0 +1,2 @@
+# Docs toolchain (optional; the docs are plain Markdown).
+mkdocs>=1.5

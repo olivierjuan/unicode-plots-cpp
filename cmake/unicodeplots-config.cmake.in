@@ -1,0 +1,7 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+# unicodeplots_core links rich_core PUBLIC, so the exported target requires it.
+find_dependency(rich)
+
+include("${CMAKE_CURRENT_LIST_DIR}/unicodeplots-targets.cmake")
