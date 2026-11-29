@@ -28,6 +28,7 @@ add_library(unicodeplots_core STATIC
   src/plot.cpp
   src/plot_ctor.cpp
   src/show.cpp
+  src/vector.cpp
   src/volume.cpp
   src/interface.cpp
   src/heatmap.cpp
@@ -59,6 +60,7 @@ if (UNICODEPLOTS_BUILD_TESTS)
     tests/unit/test_canvas.cpp
     tests/unit/test_plot.cpp
     tests/unit/test_savefig.cpp
+    tests/unit/test_vector.cpp
   )
   target_link_libraries(unicodeplots_unit PRIVATE unicodeplots_core Catch2::Catch2WithMain)
   add_test(NAME unit COMMAND unicodeplots_unit)

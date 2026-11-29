@@ -8,6 +8,7 @@
 
 #include "unicode/unicode.h"
 #include "unicodeplots/plot.hpp"
+#include "unicodeplots/vector.hpp"
 
 namespace unicodeplots {
 
@@ -361,12 +362,22 @@ void savefig(Plot& p, const std::string& filename, bool color) {
     std::fclose(f);
     return;
   }
+  if (ext == ".svg" || ext == ".pdf") {
+    VectorOptions vo;
+    vo.color = color;
+    const std::string body = (ext == ".svg") ? to_svg(p, vo) : to_pdf(p, vo);
+    std::FILE* f = std::fopen(filename.c_str(), "wb");
+    if (!f) throw std::runtime_error("savefig: cannot open \"" + filename + "\"");
+    std::fwrite(body.data(), 1, body.size(), f);
+    std::fclose(f);
+    return;
+  }
   if (ext == ".png")
     throw std::runtime_error(
         "savefig: png output needs a font rasterizer, which this port does not bundle");
-  throw std::invalid_argument("extension \"" + ext +
-                              "\" is unsupported: `savefig` only supports writing to `txt` or "
-                              "`png` files");
+  throw std::invalid_argument(
+      "extension \"" + ext +
+      "\" is unsupported: `savefig` only supports writing to `txt`, `svg` or `pdf` files");
 }
 
 }  // namespace unicodeplots

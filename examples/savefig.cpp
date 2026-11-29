@@ -1,4 +1,4 @@
-// savefig: write a plot to disk as text (png needs a font rasterizer).
+// savefig: write a plot to disk as text, svg or pdf (png needs a font rasterizer).
 #include <cmath>
 #include <cstddef>
 #include <iostream>
@@ -25,6 +25,12 @@ int main() {
     // `""` and `".txt"` both write the ANSI-coloured text rendering.
     savefig(p, "lineplot.txt", /*color=*/true);
     std::cout << "wrote lineplot.txt\n";
+
+    // `.svg` and `.pdf` write the vector backends; both reuse the text
+    // renderer, so they cannot drift from the txt output.
+    savefig(p, "lineplot.svg", /*color=*/true);
+    savefig(p, "lineplot.pdf", /*color=*/false);
+    std::cout << "wrote lineplot.svg and lineplot.pdf\n";
 
     // `savefig(p, "lineplot.png", true)` throws: png output needs a font
     // rasterizer, which this port does not bundle.

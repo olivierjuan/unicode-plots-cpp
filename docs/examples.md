@@ -23,7 +23,7 @@ cmake --build build --config Release
 | `surfaceplot` | 3-D surface with `projection = "persp"` |
 | `isosurface` | marching-cubes sphere with back-face culling |
 | `polarplot` | angular/radial data |
-| `savefig` | writing a plot to `lineplot.txt` |
+| `savefig` | writing a plot to `lineplot.txt`, `lineplot.svg` and `lineplot.pdf` |
 
 ## `examples/example_util.hpp`
 
@@ -80,6 +80,7 @@ Output:
 
 * Programs write ANSI colour to `std::cout`; redirect to a file to keep the
   escapes, or pass `false` to `show_plot` for plain text.
-* `example_savefig` writes `lineplot.txt` in the working directory.
+* `example_savefig` writes `lineplot.txt`, `lineplot.svg` and `lineplot.pdf` in
+  the working directory.
 * `surfaceplot`, `isosurface` and `contourplot` are the slowest; they are pure
   CPU rasterisation with no allocation in the inner loops.

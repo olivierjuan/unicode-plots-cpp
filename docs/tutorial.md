@@ -118,11 +118,20 @@ std::string t = show_plot(p, /*io_color=*/false);  // plain text
 std::cout << s << '\n';
 
 savefig(p, "plot.txt", true);    // writes show_plot(p, true) to disk
+savefig(p, "plot.svg", true);    // vector: <text> runs plus <rect>/<line>
+savefig(p, "plot.pdf", false);   // vector: base-14 Courier, no font embedding
 ```
 
-`savefig` accepts `""` and `".txt"`. `.png` throws — PNG output needs a font
-rasterizer, which this port does not bundle. Any other extension throws
-`std::invalid_argument` with Julia's message.
+`savefig` accepts `""`, `".txt"`, `".svg"` and `".pdf"`. `.png` throws — PNG
+output needs a font rasterizer, which this port does not bundle. Any other
+extension throws `std::invalid_argument` with Julia's message.
+
+The vector backends do not re-implement the renderer: they run `show_plot(p,
+true)` and parse the ANSI back into a per-cell colour grid, so an SVG or PDF
+cannot drift from the text output. Braille dots, box-drawing rules and block
+glyphs become geometry (rects and lines); everything else stays text. The PDF
+uses base-14 Courier with WinAnsiEncoding, so non-ASCII labels are escaped
+octally and render as Courier's approximation — the geometry is unaffected.
 
 ## Drawing on the canvas directly
 

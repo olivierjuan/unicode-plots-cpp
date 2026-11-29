@@ -66,6 +66,6 @@ TEST_CASE("savefig rejects unknown extensions", "[savefig]") {
     up::Plot p = sample_plot();
     const fs::path path = temp_path("out.bmp");
     REQUIRE_THROWS_WITH(up::savefig(p, path.string(), false),
-                        Catch::Matchers::ContainsSubstring("only supports writing to `txt` or `png`"));
+                        Catch::Matchers::ContainsSubstring("only supports writing to `txt`, `svg` or `pdf`"));
     REQUIRE_FALSE(fs::exists(path));
 }

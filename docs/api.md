@@ -330,6 +330,33 @@ std::string show_plot(Plot&, bool io_color);
 void savefig(Plot&, const std::string& filename, bool color);
 ```
 
+## `unicodeplots/vector.hpp`
+
+```cpp
+struct VectorOptions {
+    int cell_width = 10, cell_height = 20, margin = 10;
+    bool color = true;
+    std::string font_family = "DejaVu Sans Mono, Liberation Mono, monospace";
+    double font_scale = 0.8;
+};
+struct VectorCell { char32_t glyph; ColorType fg, bg; };
+using VectorGrid = std::vector<std::vector<VectorCell>>;
+enum class VectorOpKind { Rect, Line, Text };
+struct VectorOp { VectorOpKind kind; double x, y, w, h; ColorType color; std::string text; };
+
+VectorGrid vector_cells(Plot&);
+std::vector<VectorOp> vector_ops(const VectorGrid&, const VectorOptions&);
+std::string to_svg(Plot&, const VectorOptions& = {});
+std::string to_pdf(Plot&, const VectorOptions& = {});
+bool vector_rgb(ColorType, int& r, int& g, int& b);
+```
+
+`vector_cells` is `show_plot(p, true)` parsed back into a colour grid;
+`vector_ops` classifies each cell (braille dots, box rules and blocks become
+geometry, the rest stays text); `to_svg`/`to_pdf` serialise that op list.
+`vector_rgb` resolves a `ColorType` (24-bit or `THRESHOLD + n` palette index)
+to 0-255 components, `false` for `INVALID_COLOR`.
+
 ## `unicodeplots/options.hpp`
 
 ```cpp

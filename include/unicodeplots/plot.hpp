@@ -122,7 +122,7 @@ std::pair<int, int> plot_size(int height, bool height_auto, int width, bool widt
 // show.jl `_show`
 std::string show_plot(Plot& p, bool io_color);
 
-// show.jl `savefig` (txt only; png needs a font rasterizer)
+// show.jl `savefig`: txt, plus vector svg/pdf (png needs a font rasterizer)
 void savefig(Plot& p, const std::string& filename, bool color);
 
 }  // namespace unicodeplots
