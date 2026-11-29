@@ -41,16 +41,14 @@ std::string read_file(const fs::path& p) {
 }
 
 // The golden files hold the `show` output with the single trailing newline
-// ReferenceTests.jl strips, and CRLF line endings.
-std::string crlf(std::string s) {
+// ReferenceTests.jl strips. Their line endings follow the checkout: CRLF on
+// Windows (`core.autocrlf`) but LF everywhere else, so both sides are
+// normalised to LF before comparing.
+std::string to_lf(std::string s) {
+    for (std::size_t k = 0; k + 1 < s.size(); ++k)
+        if (s[k] == '\r' && s[k + 1] == '\n') s.erase(k, 1);
     if (!s.empty() && s.back() == '\n') s.pop_back();
-    std::string out;
-    out.reserve(s.size() + 16);
-    for (char c : s) {
-        if (c == '\n') out.push_back('\r');
-        out.push_back(c);
-    }
-    return out;
+    return s;
 }
 
 }  // namespace
@@ -99,15 +97,15 @@ int main(int argc, char** argv) {
                 std::cout << "SKIP " << c.dir << "/" << c.name << " (" << mode << ")\n";
                 continue;
             }
-            std::string want = read_file(ref);
+            std::string want = to_lf(read_file(ref));
             std::string got;
             if (!dump.empty()) {
-                std::ofstream(dump, std::ios::binary) << crlf(c.render(true));
+                std::ofstream(dump, std::ios::binary) << to_lf(c.render(true));
                 std::cout << "DUMP " << c.dir << "/" << c.name << " (" << mode << ")\n";
                 continue;
             }
             try {
-                got = crlf(c.render(true));
+                got = to_lf(c.render(true));
             } catch (const std::exception& e) {
                 std::cout << "FAIL " << c.dir << "/" << c.name << " (" << mode
                           << "): exception: " << e.what() << "\n";

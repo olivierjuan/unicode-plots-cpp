@@ -41,13 +41,18 @@ jobs:
         run: |
           set -e
           shopt -s nullglob
-          bins=(build/Release/example_*.exe build/example_*)
+          # `build/example_*` also matches MSVC `example_*.dir` intermediates;
+          # keep regular files only.
+          bins=()
+          for b in build/Release/example_*.exe build/example_*; do
+            if [ -f "$b" ]; then bins+=("$b"); fi
+          done
           for b in "${bins[@]}"; do
             echo "== $b"
             "$b" > /dev/null
           done
           echo "ran ${#bins[@]} examples"
-          test ${#bins[@]} -gt 0
+          test "${#bins[@]}" -gt 0
 
       - name: Install
         shell: bash
