@@ -42,10 +42,15 @@ cmake --build build --config Release --target unicodeplots_ref
 The runner prints one line per case and a final tally:
 
 ```
-pass 677 fail 31
+pass 677 fail 0 known 31
 ```
 
-It exits non-zero when any case fails, so it drops straight into CI.
+`fail` counts only *unexpected* mismatches; the documented borderline cases
+(sub-pixel rasterisation ties, libm 1-ulp, accepted contour padding) are
+reported as `KNOWN` and counted under `known`. Which borderline cases differ
+is platform-dependent (MSVC vs glibc), so `pass`/`known` vary by machine
+(Windows: `677`/`31`, Linux: `671`/`37`) while `fail` must stay `0`. It exits
+non-zero when any unexpected case fails, so it drops straight into CI.
 
 Via CTest (both suites, when the assets are present):
 
@@ -73,6 +78,9 @@ Cases live in `tests/cases_*.cpp`, one file per plot family, and are registered
 by `tests/ref_main.cpp`.
 
 ## Current status
+
+The allowlisted `KNOWN` cases (Windows tally; the set is fixed in
+`tests/ref_main.cpp`, the per-machine count is platform-relative):
 
 | Group | Failing | Cause |
 | --- | --- | --- |
@@ -106,13 +114,15 @@ broken oracle.
 | Job | Matrix | What it proves |
 | --- | --- | --- |
 | `build` | Linux, Windows, macOS | a plain checkout configures, builds, passes the unit tests, runs all 13 examples, installs and is consumable through `find_package` |
-| `reference` | Linux | the Julia fidelity gate (`pass 677 fail 31`) |
+| `reference` | Linux | the Julia fidelity gate: `fail 0` (documented borderline cases are allowlisted and reported as `known`) |
 | `docs` | Linux | `mkdocs build --strict` |
 
-The `build` job never clones `UnicodePlots.jl`; it checks out `rich-cpp` beside
-the workspace so `add_subdirectory(../rich-cpp)` resolves. The `reference` job
-clones `JuliaPlots/UnicodePlots.jl` at `096a5ec` and pins the tally, so a change
-in rendered output fails the build instead of silently drifting.
+The `build` job never clones `UnicodePlots.jl`; it clones `olivierjuan/rich-cpp`
+beside the workspace (`actions/checkout` refuses paths outside the workspace)
+so `add_subdirectory(../rich-cpp)` resolves. The `reference` job clones
+`JuliaPlots/UnicodePlots.jl` at `096a5ec` and asserts `fail 0`, so an
+unexpected change in rendered output fails the build instead of silently
+drifting.
 
 ## Sanitizers
 

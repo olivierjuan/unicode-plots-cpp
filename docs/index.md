@@ -72,8 +72,8 @@ int main() {
 
 | Area | State |
 | --- | --- |
-| Reference suite | **677 / 708** byte-identical to the Julia 3.9.0 outputs |
-| Remaining 31 | Sub-pixel rasterisation ties (19), libm 1-ulp (2), inconsistent oracle (2), accepted contour padding (10) |
+| Reference suite | **677 / 708** byte-identical to the Julia 3.9.0 outputs (Windows; Linux: 671) |
+| Remaining 31 | Sub-pixel rasterisation ties (19), libm 1-ulp (2), inconsistent oracle (2), accepted contour padding (10) — allowlisted as `KNOWN`; the gate asserts `fail 0` |
 | Not ported | `geoplot`, `gridplot` (unimplemented in Julia 3.9.0), `savefig` to `.png` (needs a font rasterizer) |
 
 See [Julia parity](parity.md) for the full breakdown.

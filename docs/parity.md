@@ -42,9 +42,12 @@ sources, file by file, not a reimplementation from the docs.
 
 ## Fidelity
 
-708 reference cases, **677 byte-identical** in both colour modes. The 31
-remaining differences are enumerated in [Testing](testing.md); none of them is
-a missing feature.
+708 reference cases, **677 byte-identical** in both colour modes on Windows
+(671 on Linux). The remaining differences are the 21 allowlisted borderline
+cases enumerated in [Testing](testing.md) — sub-pixel rasterisation ties, libm
+1-ulp results and one inconsistent oracle; which of them differ is
+platform-dependent, so the runner reports them as `KNOWN` and the gate asserts
+`fail 0`. None of them is a missing feature.
 
 ## Regenerating the tables
 

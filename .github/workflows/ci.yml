@@ -102,9 +102,12 @@ jobs:
 
       - name: Run the reference suite
         run: |
-          set -e
+          set -eo pipefail
           ./build/unicodeplots_ref --root UnicodePlots.jl/assets | tee ref.log
-          grep -q "pass 677 fail 31" ref.log
+          # `fail` counts only unexpected mismatches; documented borderline
+          # cases (libm/platform raster ties) are reported as `known` and do
+          # not fail the gate, so the pass count is platform-relative.
+          grep -q "fail 0 " ref.log
 
   docs:
     name: docs

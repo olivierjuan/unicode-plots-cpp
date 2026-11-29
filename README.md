@@ -51,9 +51,11 @@ ctest --test-dir build -C Release --output-on-failure
 
 Two suites: Catch2 unit tests (no fixtures needed) and 708 reference cases
 generated from the Julia 3.9.0 outputs. The reference suite needs the vendored
-checkout and reports `pass 677 fail 31`; the 31 remaining differences are
-sub-pixel rasterisation ties, a 1-ulp libm difference and one internally
-inconsistent Julia fixture. A clone without `UnicodePlots.jl/` builds and tests
+checkout and reports `pass 677 fail 0 known 31` on Windows; the 31 remaining
+differences (sub-pixel rasterisation ties, a 1-ulp libm difference and one
+internally inconsistent Julia fixture) are allowlisted as `KNOWN` — which of
+them differ is platform-dependent (Linux: `671`/`37`) — while any unexpected
+mismatch fails the suite. A clone without `UnicodePlots.jl/` builds and tests
 green — see [`docs/testing.md`](docs/testing.md).
 
 ## Continuous integration
@@ -61,8 +63,8 @@ green — see [`docs/testing.md`](docs/testing.md).
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) builds on Linux, Windows
 and macOS from a plain checkout (no `UnicodePlots.jl`), runs the unit tests, all
 13 examples and a downstream `find_package` smoke test. Separate jobs run the
-Julia reference suite (tally pinned to `pass 677 fail 31`) and `mkdocs build
---strict`.
+Julia reference suite (gated on `fail 0`; the allowlisted borderline cases are
+reported as `known`) and `mkdocs build --strict`.
 
 ## Documentation
 
