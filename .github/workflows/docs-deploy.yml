@@ -1,0 +1,48 @@
+# Builds the mkdocs site and deploys it to GitHub Pages
+# (https://olivierjuan.github.io/unicode-plots-cpp/).
+#
+# The Pages source for this repo is set to "GitHub Actions", so the deploy
+# below publishes the uploaded `site/` artifact; no gh-pages branch is
+# involved. The CI `docs` job (ci.yml) already runs `mkdocs build --strict`
+# on every push for fast feedback; this workflow is the deployment path.
+
+name: docs
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: website
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Install mkdocs
+        run: pip install -r docs/requirements.txt
+      - name: Build the site
+        run: mkdocs build --strict
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

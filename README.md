@@ -64,7 +64,9 @@ green — see [`docs/testing.md`](docs/testing.md).
 and macOS from a plain checkout (no `UnicodePlots.jl`), runs the unit tests, all
 13 examples and a downstream `find_package` smoke test. Separate jobs run the
 Julia reference suite (gated on `fail 0`; the allowlisted borderline cases are
-reported as `known`) and `mkdocs build --strict`.
+reported as `known`) and `mkdocs build --strict`; a second workflow deploys
+the built docs to [GitHub Pages](https://olivierjuan.github.io/unicode-plots-cpp/)
+on every push to `main`.
 
 ## Documentation
 

@@ -117,6 +117,13 @@ broken oracle.
 | `reference` | Linux | the Julia fidelity gate: `fail 0` (documented borderline cases are allowlisted and reported as `known`) |
 | `docs` | Linux | `mkdocs build --strict` |
 
+A second workflow (`.github/workflows/docs-deploy.yml`) runs on every push to
+`main` and deploys the built site to
+[GitHub Pages](https://olivierjuan.github.io/unicode-plots-cpp/) via the
+Pages artifact actions (`upload-pages-artifact` / `deploy-pages`); the Pages
+source for the repo is set to GitHub Actions, so no `gh-pages` branch is
+involved.
+
 The `build` job never clones `UnicodePlots.jl`; it clones `olivierjuan/rich-cpp`
 beside the workspace (`actions/checkout` refuses paths outside the workspace)
 so `add_subdirectory(../rich-cpp)` resolves. The `reference` job clones
