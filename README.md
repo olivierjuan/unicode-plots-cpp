@@ -5,7 +5,7 @@ C++20 port of [UnicodePlots.jl](https://github.com/JuliaPlots/UnicodePlots.jl)
 [rich-cpp](https://github.com/olivierjuan/rich-cpp). No third-party dependencies
 beyond rich-cpp.
 
-<img src="assets/banner.png" alt="UnicodePlots for C++ — lineplot, scatterplot, barplot, histogram, boxplot, heatmap, contourplot, surfaceplot, isosurface, densityplot, polarplot and a raw braille canvas, all rendered by the library and drawn to a dark-theme montage">
+<img src="assets/banner.png" alt="The official UnicodePlots banner: a 15-panel terminal grid (lineplot, scatterplot, polarplot, stairs, densityplot, contourplot, surfaceplot, isosurface, horizontal histogram, boxplot, spy, heatmap, imageplot, vertical histogram, barplot), every plot rendered by the C++ port">
 
 ```cpp
 #include <cmath>
