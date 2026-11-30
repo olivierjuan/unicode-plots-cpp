@@ -122,6 +122,20 @@ if (UNICODEPLOTS_BUILD_EXAMPLES)
   endforeach()
 endif()
 
+# Asset generators (tools/gen_banner.cpp) — off by default: they are only
+# needed to regenerate assets/banner.png.
+option(UNICODEPLOTS_BUILD_TOOLS "Build the asset generators in tools/" OFF)
+if (UNICODEPLOTS_BUILD_TOOLS)
+  add_executable(gen_banner tools/gen_banner.cpp)
+  target_include_directories(gen_banner PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
+  target_link_libraries(gen_banner PRIVATE unicodeplots_core)
+  # The generator's box-drawing literals are UTF-8; without this MSVC encodes
+  # them in the local codepage.
+  if (MSVC)
+    target_compile_options(gen_banner PRIVATE /utf-8)
+  endif()
+endif()
+
 # ── Install & export ──────────────────────────────────────────────────────────
 include(GNUInstallDirs)
 

@@ -104,6 +104,12 @@ struct BoxplotGraphics : GraphicsArea {
 };
 
 // ---------------------------------------------------------------- ImageGraphics
+// Row-major 8-bit RGB image (3 bytes per pixel), the input of `imageplot`.
+struct ImageData {
+    int h = 0, w = 0;
+    std::vector<std::uint8_t> rgb;
+};
+
 
 struct ImageGraphics : GraphicsArea {
     int encoded_h = 0, encoded_w = 0;

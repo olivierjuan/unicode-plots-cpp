@@ -211,8 +211,16 @@ Sparsity pattern of a matrix; `o.maxwidth` / `o.maxheight` cap the canvas.
 ## imageplot
 
 ```cpp
-[[noreturn]] void imageplot_unavailable();
+struct ImageData { int h, w; std::vector<std::uint8_t> rgb; };  // row-major RGB
+
+Plot imageplot(const ImageData& img, const Options& o);
 ```
 
-Julia's `imageplot` needs an image-terminal protocol; this port throws instead
-of pretending. Use `heatmap` with the planar `rgb` field for RGB matrices.
+Encodes the image as `▀` cells with the upper pixel as foreground and the
+lower one as background (XTermColors' `SmallBlocks` encoder), framed with
+`border = :corners`. `o.width` / `o.height` cap the encoded grid in cells
+(minimum 5, as in XTermColors); the image is repeatedly halved with a 2×2
+average until it fits. A trailing odd row keeps only the upper pixel.
+
+Julia's version delegates to `ImageInTerminal` (sixel when available); this
+port always uses the half-block encoding, so no terminal protocol is needed.

@@ -5,7 +5,11 @@ C++20 port of [UnicodePlots.jl](https://github.com/JuliaPlots/UnicodePlots.jl)
 [rich-cpp](https://github.com/olivierjuan/rich-cpp). No third-party dependencies
 beyond rich-cpp.
 
-<img src="assets/banner.png" alt="The official UnicodePlots banner: a 15-panel terminal grid (lineplot, scatterplot, polarplot, stairs, densityplot, contourplot, surfaceplot, isosurface, horizontal histogram, boxplot, spy, heatmap, imageplot, vertical histogram, barplot), every plot rendered by the C++ port">
+<img src="assets/banner.png" alt="A 15-panel terminal grid (lineplot, scatterplot, polarplot, stairs, densityplot, contourplot, surfaceplot, isosurface, horizontal histogram, boxplot, spy, heatmap, imageplot, vertical histogram, barplot) rendered by this port and rasterized from its ANSI output">
+
+> Every panel is rendered by this port; `tools/gen_banner.cpp` composes the
+> grid and `tools/render_banner.py` rasterizes it. See
+> [CONTRIBUTING](CONTRIBUTING.md#regenerating-the-banner).
 
 ```cpp
 #include <cmath>

@@ -79,3 +79,44 @@ TEST_CASE("scatterplot honours per-point marker names", "[plot]") {
     REQUIRE(p.canvas != nullptr);
     REQUIRE(up::show_plot(p, false).size() > 0);
 }
+
+TEST_CASE("imageplot encodes half blocks with fg/bg per pixel", "[plot]") {
+    up::ImageData img;
+    img.h = 2;
+    img.w = 2;
+    // top row red / green, bottom row blue / white
+    img.rgb = {255, 0, 0, 0, 255, 0, 0, 0, 255, 255, 255, 255};
+    up::Options o = base_options();
+    o.width = 10;
+    o.height = 10;
+    up::Plot p = up::imageplot(img, o);
+    const std::string out = up::show_plot(p, false);
+    // ┌ ┐ └ ┘ corners (border = :corners) and one ▀ per pixel column
+    REQUIRE(out.find(up::u8(char32_t(0x250c))) != std::string::npos);
+    REQUIRE(out.find(up::u8(char32_t(0x2580))) != std::string::npos);
+    // 2x2 image -> 1 encoded row of 2 cells
+    REQUIRE(p.graphics->nrows_ncols() == std::make_pair(1, 2));
+}
+
+TEST_CASE("imageplot halves the image until it fits the requested grid", "[plot]") {
+    up::ImageData img;
+    img.h = 16;
+    img.w = 16;
+    img.rgb.assign(static_cast<std::size_t>(16) * 16 * 3, 0x40);
+    up::Options o = base_options();
+    o.width = 6;   // 16 -> 8 -> 4 columns
+    o.height = 6;  // 16 -> 8 -> 4 rows -> 2 encoded rows
+    up::Plot p = up::imageplot(img, o);
+    REQUIRE(p.graphics->nrows_ncols() == std::make_pair(2, 4));
+}
+
+TEST_CASE("imageplot rejects malformed input", "[plot]") {
+    up::ImageData empty;
+    up::Options o = base_options();
+    REQUIRE_THROWS(up::imageplot(empty, o));
+    up::ImageData short_rgb;
+    short_rgb.h = 2;
+    short_rgb.w = 2;
+    short_rgb.rgb = {1, 2, 3};
+    REQUIRE_THROWS(up::imageplot(short_rgb, o));
+}

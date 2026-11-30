@@ -28,7 +28,7 @@ sources, file by file, not a reimplementation from the docs.
 | `geoplot` | Julia 3.9.0 ships `function geoplot end` — a stub with no body; it needs the GeoInterface extension |
 | `gridplot` | Julia 3.9.0 ships `function gridplot end` — a stub |
 | `savefig` to `.png` | needs a font rasterizer (FreeType/fontconfig) plus a PNG encoder; both are third-party and the port has a zero-dependency rule. `.png` throws with an explicit message. `.svg`/`.pdf` come from `src/vector.cpp` (base-14 Courier, no font embedding) |
-| `imageplot` | needs an image-terminal protocol; `imageplot_unavailable()` throws. Use `heatmap` with the planar `rgb` field |
+| `imageplot` (sixel) | Julia delegates to `ImageInTerminal`, which emits sixel when the terminal supports it. The port always encodes half blocks (`▀` + fg/bg), so the image is portable but not sixel |
 
 ## Deliberate divergences
 

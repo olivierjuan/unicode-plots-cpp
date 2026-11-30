@@ -739,8 +739,76 @@ Plot spy(const SpyData& d, const Options& o, bool show_zeros) {
 
 // ------------------------------------------------------------- imageplot
 
-[[noreturn]] void imageplot_unavailable() {
-    throw std::runtime_error("not implemented, did you forget 'using ImageInTerminal' ?");
+namespace {
+
+// ImageFiltering.restrict: one 2x2 box average per output pixel.
+std::vector<std::uint8_t> restrict2(const std::vector<std::uint8_t>& src, int h, int w, int& oh,
+                                    int& ow) {
+    oh = (h + 1) / 2;
+    ow = (w + 1) / 2;
+    std::vector<std::uint8_t> dst(static_cast<std::size_t>(oh) * static_cast<std::size_t>(ow) * 3);
+    for (int y = 0; y < oh; ++y) {
+        for (int x = 0; x < ow; ++x) {
+            for (int c = 0; c < 3; ++c) {
+                int sum = 0, n = 0;
+                for (int dy = 0; dy < 2; ++dy) {
+                    for (int dx = 0; dx < 2; ++dx) {
+                        int yy = 2 * y + dy, xx = 2 * x + dx;
+                        if (yy >= h || xx >= w) continue;
+                        sum += src[(static_cast<std::size_t>(yy) * w + xx) * 3 + c];
+                        ++n;
+                    }
+                }
+                dst[(static_cast<std::size_t>(y) * ow + x) * 3 + c] =
+                    static_cast<std::uint8_t>((sum + n / 2) / n);
+            }
+        }
+    }
+    return dst;
+}
+
+}  // namespace
+
+Plot imageplot(const ImageData& img, const Options& o) {
+    if (img.h <= 0 || img.w <= 0)
+        throw std::invalid_argument("the image must have a positive height and width");
+    if (img.rgb.size() != static_cast<std::size_t>(img.h) * static_cast<std::size_t>(img.w) * 3)
+        throw std::invalid_argument("rgb must hold h * w * 3 bytes");
+
+    // XTermColors `_downscale_small`: `maxheight, maxwidth = max.(maxsize, 5)`.
+    const int maxheight = std::max(o.height, 5);
+    const int maxwidth = std::max(o.width, 5);
+    int h = img.h, w = img.w;
+    std::vector<std::uint8_t> px = img.rgb;
+    while ((h + 1) / 2 > maxheight || w > maxwidth) {
+        int nh = 0, nw = 0;
+        px = restrict2(px, h, w, nh, nw);
+        h = nh;
+        w = nw;
+    }
+
+    // SmallBlocks encoder: one `▀` per cell, fg = upper pixel, bg = lower one.
+    const int rows = (h + 1) / 2;
+    ImageGraphics g;
+    g.encoded_h = rows;
+    g.encoded_w = w;
+    g.chars.assign(static_cast<std::size_t>(rows), std::vector<char32_t>(w, char32_t(0x2580)));
+    g.fgcols.assign(static_cast<std::size_t>(rows), std::vector<ColorType>(w, INVALID_COLOR));
+    g.bgcols.assign(static_cast<std::size_t>(rows), std::vector<ColorType>(w, INVALID_COLOR));
+    for (int r = 0; r < rows; ++r) {
+        for (int c = 0; c < w; ++c) {
+            const std::size_t top = (static_cast<std::size_t>(2 * r) * w + c) * 3;
+            g.fgcols[r][c] = (static_cast<std::uint32_t>(px[top]) << 16) |
+                             (static_cast<std::uint32_t>(px[top + 1]) << 8) |
+                             static_cast<std::uint32_t>(px[top + 2]);
+            if (2 * r + 1 >= h) continue;  // last row: upper pixel only
+            const std::size_t bot = (static_cast<std::size_t>(2 * r + 1) * w + c) * 3;
+            g.bgcols[r][c] = (static_cast<std::uint32_t>(px[bot]) << 16) |
+                             (static_cast<std::uint32_t>(px[bot + 1]) << 8) |
+                             static_cast<std::uint32_t>(px[bot + 2]);
+        }
+    }
+    return area_plot(std::make_unique<ImageGraphics>(std::move(g)), o, BorderStyle::Corners, "");
 }
 
 }  // namespace unicodeplots

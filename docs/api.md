@@ -451,7 +451,7 @@ See [Plots](plots.md) for the signatures and semantics of `barplot`,
 `barplot_addrow`, `histogram`, `lineplot`, `lineplot_add`, `vline_add`,
 `hline_add`, `compute_stair_lines`, `scatterplot`, `boxplot`, `boxplot_add`,
 `densityplot`, `polarplot`, `spy`, `canvas_dims`, `heatmap`, `surfaceplot`,
-`contourplot`, `isosurface` and `imageplot_unavailable`.
+`contourplot`, `isosurface` and `imageplot`.
 
 ```cpp
 struct SpyData { int nrow, ncol; std::vector<int> rows, cols; std::vector<double> vals; };

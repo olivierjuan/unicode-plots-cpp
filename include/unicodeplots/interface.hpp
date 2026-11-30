@@ -105,6 +105,9 @@ Plot isosurface(const std::vector<double>& x, const std::vector<double>& y,
                 int nz, const Options& o);
 
 // ------------------------------------------------------------- imageplot
-[[noreturn]] void imageplot_unavailable();
+// Julia: `imageplot(img; kw...)` = `Plot(ImageGraphics(img); border=:corners, kw...)`.
+// `o.width`/`o.height` cap the encoded grid in cells (min 5, as in XTermColors);
+// the image is halved (2x2 average) until it fits.
+Plot imageplot(const ImageData& img, const Options& o);
 
 }  // namespace unicodeplots
