@@ -14,6 +14,7 @@ centering destroys the braille dot grid and the text baseline.
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 
 from PIL import Image, ImageDraw, ImageFont
@@ -400,6 +401,10 @@ def main(argv=None) -> int:
         return 1
     img = render(rows, args.cell_h, CELL_W)
     img.save(args.dst)
+    docs_asset = os.path.join("docs", "assets", os.path.basename(args.dst))
+    if os.path.isdir(os.path.dirname(docs_asset)) and os.path.abspath(args.dst) != os.path.abspath(docs_asset):
+        img.save(docs_asset)
+        print(f"{docs_asset}: synced")
     print(f"{args.dst}: {img.width}x{img.height} from {len(rows)} rows")
     return 0
 

@@ -14,7 +14,7 @@ out (`git submodule update --init --recursive`).
 
 ## Regenerating the banner
 
-`assets/banner.png` is produced entirely by this port — no Julia, no upstream
+`assets/banner.png` and `docs/assets/banner.png` are produced entirely by this port — no Julia, no upstream
 capture:
 
 ```bat

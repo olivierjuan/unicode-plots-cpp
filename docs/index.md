@@ -11,6 +11,10 @@ The rendering layer is [rich-cpp](https://github.com/olivierjuan/rich-cpp) —
 the C++ port of Python *rich* — which supplies the ANSI colour and Unicode
 width handling. There are **no other third-party dependencies**.
 
+<p align="center">
+  <img src="assets/banner.png" alt="A 15-panel terminal grid (lineplot, scatterplot, polarplot, stairs, densityplot, contourplot, surfaceplot, isosurface, horizontal histogram, boxplot, spy, heatmap, imageplot, vertical histogram, barplot) rendered by this port and rasterized from its ANSI output" width="900">
+</p>
+
 ## Why
 
 * **No display server.** A plot is a `std::string`; it goes to `std::cout`, a
