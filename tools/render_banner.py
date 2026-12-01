@@ -79,7 +79,7 @@ BOX_ARMS = {
     0x2500: "LR", 0x2502: "UD",
     0x250C: "DR", 0x2510: "DL", 0x2514: "UR", 0x2518: "UL",
     0x251C: "UDR", 0x2524: "UDL", 0x252C: "LRD", 0x2534: "LRU",
-    0x2575: "D", 0x2577: "U",
+    0x2575: "U", 0x2577: "D",
 }
 ROUNDED = {0x256D: "DR", 0x256E: "DL", 0x256F: "UL", 0x2570: "UR"}
 
@@ -217,24 +217,23 @@ def _box_mask(cp: int, cell_w: int, cell_h: int) -> Image.Image:
 
 def _shade_mask(cp: int, cell_w: int, cell_h: int) -> Image.Image:
     mask = Image.new("L", (cell_w, cell_h), 0)
-    d = ImageDraw.Draw(mask)
     density = SHADES[cp]
-    tile = max(1, round(cell_w / 4))
-    for gy in range(0, cell_h, tile):
-        for gx in range(0, cell_w, tile):
-            if _BAYER[(gy // tile) % 4][(gx // tile) % 4] < density:
-                d.rectangle(
-                    [gx, gy, min(gx + tile, cell_w) - 1, min(gy + tile, cell_h) - 1], fill=255
-                )
+    px = mask.load()
+    for gy in range(cell_h):
+        for gx in range(cell_w):
+            if _BAYER[gy % 4][gx % 4] < density:
+                px[gx, gy] = 255
     return mask
 
 
 def _square_mask(cell_w: int, cell_h: int) -> Image.Image:
     mask = Image.new("L", (cell_w, cell_h), 0)
-    side = round(min(cell_w, cell_h) * 0.6)
-    cx, cy = cell_w / 2, cell_h / 2
+    # Full cell width so horizontal runs of ■ touch without gaps.
+    # Height is cell_w (square 1:1), vertically centred in the cell.
+    h = cell_w
+    cy = cell_h / 2
     ImageDraw.Draw(mask).rectangle(
-        [round(cx - side / 2), round(cy - side / 2), round(cx + side / 2), round(cy + side / 2)],
+        [0, round(cy - h / 2), cell_w - 1, round(cy + h / 2)],
         fill=255,
     )
     return mask

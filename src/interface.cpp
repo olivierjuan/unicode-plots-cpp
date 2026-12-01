@@ -725,8 +725,8 @@ Plot spy(const SpyData& d, const Options& o, bool show_zeros) {
         }
         ColorType red = ansi_color(std::string("red"));
         ColorType blue = ansi_color(std::string("blue"));
-        p.points(pc, pr, red, p.can().blend);
-        p.points(nc, nr, blue, p.can().blend);
+        p.points(pc, pr, red, false);
+        p.points(nc, nr, blue, false);
         p.label(Loc::R, 1, "> 0", red);
         p.label(Loc::R, 2, "< 0", blue);
     }

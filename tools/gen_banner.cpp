@@ -163,10 +163,17 @@ int main(int argc, char** argv) {
 #ifdef _WIN32
     _setmode(_fileno(stdout), _O_BINARY);  // LF, not CRLF, in the ANSI grid
 #endif
-    const std::string rgb_path = argc > 1 ? argv[1] : "tools/monarch_256.rgb";
+    std::string rgb_path = "tools/monarch_256.rgb";
+    std::string dump_dir;  // --dump-panels=<dir>: one ANSI buffer per plot
+    for (int i = 1; i < argc; ++i) {
+        const std::string a = argv[i];
+        if (a.rfind("--dump-panels=", 0) == 0) dump_dir = a.substr(14);
+        else rgb_path = a;
+    }
 
     // `default_size!(height=10)` of the official banner.
     up::DEFAULT_HEIGHT = 10;
+    up::truecolors();
 
     refcases::StableRNG rng(1337);
 
@@ -230,8 +237,8 @@ int main(int argc, char** argv) {
     sa.x = sx;
     sa.y = sy;
     sa.A = grid_A(sx, sy, [](double X, double Y) {
-        const double r = std::sqrt(X * X + Y * Y) / std::acos(-1.0);
-        return 15.0 * (std::fabs(r) < 1e-12 ? 1.0 : std::sin(r) / r);
+        const double d = std::sqrt(X * X + Y * Y);
+        return 15.0 * (d < 1e-12 ? 1.0 : std::sin(d) / d);
     });
     up::Plot surf = up::surfaceplot(sa, up::Options{});
 
@@ -314,7 +321,14 @@ int main(int argc, char** argv) {
     };
     std::vector<Lines> cell;
     cell.reserve(panels.size());
-    for (const auto& [p, title] : panels) cell.push_back(render_panel(up::show_plot(*p, true), title));
+    for (const auto& [p, title] : panels) {
+        const std::string body = up::show_plot(*p, true);
+        if (!dump_dir.empty()) {
+            std::ofstream f(dump_dir + "/" + title + ".txt", std::ios::binary);
+            f << body;
+        }
+        cell.push_back(render_panel(body, title));
+    }
 
     // (line * scat * polar * stair) / (dens * cont * surf * iso) /
     // (hhist * (box / spy) * hmap * img) / (vhist * bar)
