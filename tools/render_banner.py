@@ -5,9 +5,10 @@
     python tools/render_banner.py --in banner.txt --out assets/banner.png
 
 Each character cell becomes a `cell_w` x `cell_h` rectangle; the 24-bit and
-256-colour SGR sequences the port emits are resolved to RGB, and the Unicode
-block elements are painted from a table (font coverage of U+2580..U+259F is
-not reliable across platforms).
+256-colour SGR sequences the port emits are resolved to RGB. Terminal drawing
+characters (blocks, box lines, braille) are painted from tables at fixed
+coordinates: fonts have inconsistent coverage and metrics, and per-glyph
+centering destroys the braille dot grid and the text baseline.
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ import argparse
 import sys
 
 from PIL import Image, ImageDraw, ImageFont
+from fontTools.ttLib import TTFont
 
 BG = (33, 33, 33)
 BORDER = (0x2E, 0x33, 0x36)
@@ -24,13 +26,19 @@ CELL_W = 14
 CELL_H = 30
 DEFAULT_FG = (229, 229, 229)
 
-# Glyph size calibration: at 200 columns the reference render used a 117 px
-# advance, i.e. 200 * 117 / 200 ... measured against the reference cell grid.
+# Font size calibration: the reference 200-column render used a ~24 px font.
 REF = 200
 REF_ADV = 117
-MARGIN = 12
 
-FONT_CANDIDATES = ("CascadiaMono-Regular.ttf", "C:/Windows/Fonts/seguisym.ttf")
+# Monospace fonts first. The last resort is proportional, but is only reached
+# for codepoints no monospace font covers.
+FONT_CANDIDATES = (
+    "CascadiaMono-Regular.ttf",
+    "C:/Windows/Fonts/consola.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
+    "/usr/share/fonts/truetype/liberation2/LiberationMono-Regular.ttf",
+    "C:/Windows/Fonts/seguisym.ttf",
+)
 
 # cp -> ((left, top, right, bottom), ...) as fractions of the cell; the
 # rectangles are inclusive on both ends.
@@ -66,7 +74,27 @@ BLOCKS = {
     0x259F: ((0, 0, 0.5, 1), (0.5, 0.5, 1, 1)),
 }
 
-_FONTS: dict[int, list[ImageFont.FreeTypeFont]] = {}
+# Box drawing: which half-arms are present (U/D/L/R from the cell centre).
+BOX_ARMS = {
+    0x2500: "LR", 0x2502: "UD",
+    0x250C: "DR", 0x2510: "DL", 0x2514: "UR", 0x2518: "UL",
+    0x251C: "UDR", 0x2524: "UDL", 0x252C: "LRD", 0x2534: "LRU",
+    0x2575: "D", 0x2577: "U",
+}
+ROUNDED = {0x256D: "DR", 0x256E: "DL", 0x256F: "UL", 0x2570: "UR"}
+
+# Braille: (column, row, bit) for dots 1..8 in a fixed 2x4 grid.
+BRAILLE_DOTS = (
+    (0, 0, 0x01), (0, 1, 0x02), (0, 2, 0x04), (0, 3, 0x40),
+    (1, 0, 0x08), (1, 1, 0x10), (1, 2, 0x20), (1, 3, 0x80),
+)
+
+SHADES = {0x2591: 1, 0x2592: 2, 0x2593: 3}  # quarters of coverage
+_BAYER = ((0, 2, 3, 1), (3, 1, 0, 2), (1, 3, 2, 0), (2, 0, 1, 3))
+
+_FONTS_BY_SIZE: dict[int, list[tuple[str, ImageFont.FreeTypeFont]]] = {}
+_CMAPS: dict[str, frozenset[int]] = {}
+_FONT_FOR: dict[tuple[int, int], ImageFont.FreeTypeFont | None] = {}
 _MASKS: dict[tuple[int, int, int, int], Image.Image] = {}
 
 
@@ -74,42 +102,142 @@ def size_for(cell_w: int) -> int:
     return max(6, round(cell_w * REF / REF_ADV))
 
 
-def _fonts(size: int) -> list[ImageFont.FreeTypeFont]:
-    fonts = _FONTS.get(size)
+def _cmap(path: str) -> frozenset[int]:
+    cmap = _CMAPS.get(path)
+    if cmap is None:
+        try:
+            cmap = frozenset(TTFont(path, lazy=True).getBestCmap() or ())
+        except Exception:
+            cmap = frozenset()
+        _CMAPS[path] = cmap
+    return cmap
+
+
+def _font_for(cp: int, size: int):
+    """First monospace font that really has the codepoint (not a .notdef box)."""
+    key = (cp, size)
+    if key in _FONT_FOR:
+        return _FONT_FOR[key]
+    fonts = _FONTS_BY_SIZE.get(size)
     if fonts is None:
         fonts = []
         for path in FONT_CANDIDATES:
             try:
-                fonts.append(ImageFont.truetype(path, size))
+                fonts.append((path, ImageFont.truetype(path, size)))
             except OSError:
                 continue
-        fonts.append(ImageFont.load_default())
-        _FONTS[size] = fonts
-    return fonts
+        _FONTS_BY_SIZE[size] = fonts
+    found = None
+    for path, font in fonts:
+        if cp in _cmap(path):
+            found = font
+            break
+    _FONT_FOR[key] = found
+    return found
 
 
-def _draw_glyph(cp: int, size: int, cell_w: int, cell_h: int) -> Image.Image:
-    """First font in the chain that actually puts ink on the cell.
+def _text_mask(cp: int, size: int, cell_w: int, cell_h: int) -> Image.Image:
+    """Text on ONE shared baseline, centred by the font's advance.
 
-    A font can claim a codepoint (cmap) and still draw nothing — Segoe UI
-    Symbol has no hyphen at 24 px — so the check is the rendered mask.
+    Centring each glyph by its own ink box puts '-' at mid-cell height and
+    makes every letter wobble; a terminal advances by a fixed cell instead.
     """
-    ch = chr(cp)
-    for font in _fonts(size):
-        mask = Image.new("L", (cell_w, cell_h), 0)
-        d = ImageDraw.Draw(mask)
-        bb = d.textbbox((0, 0), ch, font=font)
-        if bb[2] <= bb[0] or bb[3] <= bb[1]:
-            continue
-        d.text(
-            ((cell_w - (bb[2] - bb[0])) / 2 - bb[0], (cell_h - (bb[3] - bb[1])) / 2 - bb[1]),
-            ch,
-            font=font,
-            fill=255,
-        )
-        if mask.getbbox() is not None:
-            return mask
-    return Image.new("L", (cell_w, cell_h), 0)
+    mask = Image.new("L", (cell_w, cell_h), 0)
+    font = _font_for(cp, size)
+    ch = chr(cp) if font is not None else "?"
+    if font is None:
+        font = ImageFont.load_default()
+    ascent, descent = font.getmetrics()
+    d = ImageDraw.Draw(mask)
+    d.text(
+        ((cell_w - font.getlength(ch)) / 2, (cell_h - (ascent + descent)) / 2),
+        ch,
+        font=font,
+        fill=255,
+    )
+    return mask
+
+
+def _braille_mask(cp: int, cell_w: int, cell_h: int) -> Image.Image:
+    mask = Image.new("L", (cell_w, cell_h), 0)
+    d = ImageDraw.Draw(mask)
+    r = max(1, round(cell_w * 0.14))
+    xs = (cell_w * 0.30, cell_w * 0.70)
+    ys = (cell_h * 0.15, cell_h * 0.38, cell_h * 0.62, cell_h * 0.85)
+    bits = cp - 0x2800
+    for col, row, bit in BRAILLE_DOTS:
+        if bits & bit:
+            x, y = xs[col], ys[row]
+            d.ellipse([round(x - r), round(y - r), round(x + r), round(y + r)], fill=255)
+    return mask
+
+
+def _box_mask(cp: int, cell_w: int, cell_h: int) -> Image.Image:
+    mask = Image.new("L", (cell_w, cell_h), 0)
+    d = ImageDraw.Draw(mask)
+    sw = max(1, round(cell_h / 15))
+    cx, cy = cell_w / 2, cell_h / 2
+    arms = BOX_ARMS.get(cp) or ROUNDED.get(cp)
+    radius = max(2, round(min(cell_w, cell_h) / 3))
+
+    def h(x0, x1):
+        d.rectangle([round(x0), round(cy - sw / 2), round(x1), round(cy + sw / 2)], fill=255)
+
+    def v(y0, y1):
+        d.rectangle([round(cx - sw / 2), round(y0), round(cx + sw / 2), round(y1)], fill=255)
+
+    if cp in ROUNDED:
+        if "L" in arms:
+            h(0, cx - radius)
+        if "R" in arms:
+            h(cx + radius, cell_w)
+        if "U" in arms:
+            v(0, cy - radius)
+        if "D" in arms:
+            v(cy + radius, cell_h)
+        arcs = {
+            "DR": ([cx, cy, cx + 2 * radius, cy + 2 * radius], 180, 270),
+            "DL": ([cx - 2 * radius, cy, cx, cy + 2 * radius], 270, 360),
+            "UL": ([cx - 2 * radius, cy - 2 * radius, cx, cy], 0, 90),
+            "UR": ([cx, cy - 2 * radius, cx + 2 * radius, cy], 90, 180),
+        }
+        box, a0, a1 = arcs[arms]
+        d.arc([round(z) for z in box], a0, a1, fill=255, width=sw)
+    else:
+        if "L" in arms:
+            h(0, cx)
+        if "R" in arms:
+            h(cx, cell_w)
+        if "U" in arms:
+            v(0, cy)
+        if "D" in arms:
+            v(cy, cell_h)
+    return mask
+
+
+def _shade_mask(cp: int, cell_w: int, cell_h: int) -> Image.Image:
+    mask = Image.new("L", (cell_w, cell_h), 0)
+    d = ImageDraw.Draw(mask)
+    density = SHADES[cp]
+    tile = max(1, round(cell_w / 4))
+    for gy in range(0, cell_h, tile):
+        for gx in range(0, cell_w, tile):
+            if _BAYER[(gy // tile) % 4][(gx // tile) % 4] < density:
+                d.rectangle(
+                    [gx, gy, min(gx + tile, cell_w) - 1, min(gy + tile, cell_h) - 1], fill=255
+                )
+    return mask
+
+
+def _square_mask(cell_w: int, cell_h: int) -> Image.Image:
+    mask = Image.new("L", (cell_w, cell_h), 0)
+    side = round(min(cell_w, cell_h) * 0.6)
+    cx, cy = cell_w / 2, cell_h / 2
+    ImageDraw.Draw(mask).rectangle(
+        [round(cx - side / 2), round(cy - side / 2), round(cx + side / 2), round(cy + side / 2)],
+        fill=255,
+    )
+    return mask
 
 
 def palette256(n: int) -> tuple[int, int, int]:
@@ -172,7 +300,10 @@ def _sgr(params: str, fg, bg):
 
 def _flush(row, text, a, b, fg, bg):
     for k in range(a, b):
-        row.append((ord(text[k]), fg, bg))
+        cp = ord(text[k])
+        # Windows text-mode stdout emits CRLF; a CR is not a cell.
+        if cp >= 32:
+            row.append((cp, fg, bg))
 
 
 def parse_ansi(text: str):
@@ -212,16 +343,25 @@ def glyph_mask(cp: int, size: int, cell_w: int, cell_h: int) -> Image.Image:
     mask = _MASKS.get(key)
     if mask is not None:
         return mask
-    mask = Image.new("L", (cell_w, cell_h), 0)
-    rects = BLOCKS.get(cp)
-    if rects is not None:
-        d = ImageDraw.Draw(mask)
-        for l, t, r, b in rects:
-            x0, x1 = round(l * cell_w), round(r * cell_w)
-            y0, y1 = round(t * cell_h), round(b * cell_h)
-            d.rectangle([x0, y0, max(x0, x1 - 1), max(y0, y1 - 1)], fill=255)
+    if 0x2800 <= cp <= 0x28FF:
+        mask = _braille_mask(cp, cell_w, cell_h)
+    elif cp in BOX_ARMS or cp in ROUNDED:
+        mask = _box_mask(cp, cell_w, cell_h)
+    elif cp in SHADES:
+        mask = _shade_mask(cp, cell_w, cell_h)
+    elif cp == 0x25A0:
+        mask = _square_mask(cell_w, cell_h)
     else:
-        mask = _draw_glyph(cp, size, cell_w, cell_h)
+        rects = BLOCKS.get(cp)
+        if rects is not None:
+            mask = Image.new("L", (cell_w, cell_h), 0)
+            d = ImageDraw.Draw(mask)
+            for l, t, r, b in rects:
+                x0, x1 = round(l * cell_w), round(r * cell_w)
+                y0, y1 = round(t * cell_h), round(b * cell_h)
+                d.rectangle([x0, y0, max(x0, x1 - 1), max(y0, y1 - 1)], fill=255)
+        else:
+            mask = _text_mask(cp, size, cell_w, cell_h)
     _MASKS[key] = mask
     return mask
 

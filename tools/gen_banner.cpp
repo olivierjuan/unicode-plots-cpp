@@ -14,6 +14,10 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#endif
 
 #include "unicodeplots/interface.hpp"
 
@@ -156,6 +160,9 @@ up::ImageData load_rgb(const std::string& path) {
 }  // namespace
 
 int main(int argc, char** argv) {
+#ifdef _WIN32
+    _setmode(_fileno(stdout), _O_BINARY);  // LF, not CRLF, in the ANSI grid
+#endif
     const std::string rgb_path = argc > 1 ? argv[1] : "tools/monarch_256.rgb";
 
     // `default_size!(height=10)` of the official banner.
@@ -163,15 +170,23 @@ int main(int argc, char** argv) {
 
     refcases::StableRNG rng(1337);
 
-    // line = lineplot(t -> exp(-.15t) * sinpi(.5t))
-    std::vector<double> t = colon(0.0, 0.01, 10.0), ly(t.size());
-    for (std::size_t i = 0; i < t.size(); ++i)
-        ly[i] = std::exp(-0.15 * t[i]) * std::sin(std::acos(-1.0) * 0.5 * t[i]);
+    // line = lineplot(t -> exp(-.15t) * sinpi(.5t), name="decay")
+    // Julia's `lineplot(f)` is `lineplot(-10, 10, f)` and samples
+    // `startx:(|endx-startx| / 3width):endx` (width=40 here -> 121 points).
+    const double step = 20.0 / (3.0 * up::DEFAULT_WIDTH);
+    std::vector<double> t(121), ly(121);
+    for (int i = 0; i <= 120; ++i) {
+        t[std::size_t(i)] = -10.0 + i * step;
+        ly[std::size_t(i)] =
+            std::exp(-0.15 * t[std::size_t(i)]) *
+            std::sin(std::acos(-1.0) * 0.5 * t[std::size_t(i)]);
+    }
     up::Options o;
     o.xlabel = "t";
     o.ylabel = "y(t)";
     up::Plot line = up::lineplot(t, ly, nullptr, o);
-    line.label(up::Loc::R, "decay", up::ansi_color(std::string("green")));
+    // `lineplot()` only builds the canvas/axes; the series is a separate call.
+    up::lineplot_add(line, t, ly, nullptr, line.next_color(), "decay", 0, 0.05);
 
     // scat = scatterplot(1:6, 1:6; xscale=:log10, yscale=:ln)
     up::Options so;
@@ -190,6 +205,7 @@ int main(int argc, char** argv) {
     // stair = stairs([1, 2, 4, 7, 8], [1, 3, 4, 2, 2])
     auto st = up::compute_stair_lines({1, 2, 4, 7, 8}, {1, 3, 4, 2, 2}, true);
     up::Plot stair = up::lineplot(st.first, st.second, nullptr, up::Options{});
+    up::lineplot_add(stair, st.first, st.second, nullptr, stair.next_color(), "", 0, 0.05);
 
     // dens = densityplot(randn(1000), randn(1000); compact_labels=true)
     std::vector<double> dx(1000), dy(1000);
