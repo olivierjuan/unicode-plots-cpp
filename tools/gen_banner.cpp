@@ -240,6 +240,7 @@ int main(int argc, char** argv) {
         const double d = std::sqrt(X * X + Y * Y);
         return 15.0 * (d < 1e-12 ? 1.0 : std::sin(d) / d);
     });
+    sa.colormap = "viridis";
     up::Plot surf = up::surfaceplot(sa, up::Options{});
 
     // iso = isosurface(-1:.1:1, ..., cull=true, zoom=2, elevation=50)

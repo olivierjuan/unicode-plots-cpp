@@ -90,7 +90,7 @@ struct SurfaceArgs {
     bool cmapped = true;
     ColorType color = INVALID_COLOR;
     bool lines = false;
-    std::string colormap;
+    std::string colormap = "viridis";
 };
 Plot surfaceplot(const SurfaceArgs& s, const Options& o);
 

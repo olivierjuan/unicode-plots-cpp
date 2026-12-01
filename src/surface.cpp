@@ -74,7 +74,8 @@ Plot surfaceplot(const SurfaceArgs& s, const Options& o) {
         cmh = o.zlim[0];
         cMh = o.zlim[1];
     }
-    auto callback = make_colormap(o.colorbar_border, false, {cmh, cMh}, s.colormap).callback;
+    const std::string cmap_name = !s.colormap.empty() ? s.colormap : (!o.colormap.empty() ? o.colormap : "viridis");
+    auto callback = make_colormap(o.colorbar_border, false, {cmh, cMh}, cmap_name).callback;
     p.cmap.lim = {cmh, cMh};
     p.cmap.callback = callback;
     p.cmap.bar = p.cmap.bar || cmapped;
