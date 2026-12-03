@@ -31,3 +31,5 @@ markdown_extensions:
       permalink: true
   - codehilite:
       guess_lang: false
+extra_css:
+  - css/custom.css

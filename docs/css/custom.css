@@ -1,0 +1,5 @@
+@import url("https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css");
+
+code, pre, kbd, samp, .rst-content code, .rst-content tt, .codehilite code, .codehilite pre {
+    font-family: 'JuliaMono', 'DejaVu Sans Mono', 'Cascadia Code', 'Cascadia Mono', monospace !important;
+}
