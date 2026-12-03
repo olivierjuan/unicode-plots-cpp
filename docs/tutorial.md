@@ -18,7 +18,7 @@ o.height = 15;              // canvas height in characters
 o.border = BorderStyle::None;
 ```
 
-The full field list is in the [API reference](api.md#options).
+The full field list is in the [API reference](api.md#unicodeplotsoptionshpp).
 
 ### Canvas and size
 

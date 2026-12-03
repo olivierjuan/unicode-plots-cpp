@@ -114,6 +114,8 @@ if (UNICODEPLOTS_BUILD_EXAMPLES)
     surfaceplot
     isosurface
     polarplot
+    spy
+    imageplot
     savefig
   )
   foreach(ex ${UNICODEPLOTS_EXAMPLES})

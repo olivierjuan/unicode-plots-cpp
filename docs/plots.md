@@ -2,7 +2,7 @@
 
 Every constructor lives in `unicodeplots/interface.hpp` and returns a `Plot`.
 All of them take a trailing `const Options&`; see the
-[API reference](api.md#options) for the fields.
+[API reference](api.md#unicodeplotsoptionshpp) for the fields.
 
 ```cpp
 using namespace unicodeplots;
@@ -30,17 +30,32 @@ void hline_add(Plot& p, double y, const std::vector<double>* x, ColorType color)
 (tail), `3` (both); `head_tail_frac` is the fraction of the series the dots
 cover.
 
-```cpp
-Plot p = lineplot(x, s, nullptr, o);
-lineplot_add(p, x, s, nullptr, p.next_color(), "sin", 0, 0.05);
+Stair-stepped lines can be computed using `compute_stair_lines(X, Y, post_style)`.
+
+```
+        ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀lineplot⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀       
+        ┌────────────────────────────────────────┐       
+      1 │⠉⠓⢆⠀⠀⠀⡰⠊⠉⠉⠓⢆⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡰⠊⠉⠀⠀⠀⠀│ sin(x)
+        │⠀⠀⠈⠱⣀⠎⠀⠀⠀⠀⠀⠈⠱⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠎⠀⠀⠀⠀⠀⠀⠀│ cos(x)
+        │⠀⠀⠀⢀⠗⡄⠀⠀⠀⠀⠀⠀⠀⠑⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠇⠀⠀⠀⠀⠀⠀⠀⠀│       
+        │⠀⠀⢀⠎⠀⢱⠀⠀⠀⠀⠀⠀⠀⠀⠱⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠏⠀⠀⠀⠀⠀⠀⠀⠀⠀│       
+        │⠀⢀⡎⠀⠀⠀⢳⠀⠀⠀⠀⠀⠀⠀⠀⢳⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⡎⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│       
+        │⠀⡜⠀⠀⠀⠀⠀⢇⠀⠀⠀⠀⠀⠀⠀⠀⢇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡜⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│       
+        │⡰⠁⠀⠀⠀⠀⠀⠈⢆⠀⠀⠀⠀⠀⠀⠀⠈⢆⠀⠀⠀⠀⠀⠀⠀⠀⠀⡰⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│       
+   y    │⠧⠤⠤⠤⠤⠤⠤⠤⠼⡤⠤⠤⠤⠤⠤⠤⠤⠼⡤⠤⠤⠤⠤⠤⠤⠤⢤⠧⠤⠤⠤⠤⠤⠤⠤⢤⠤⠤⠤⠤│       
+        │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠱⡀⠀⠀⠀⠀⠀⠀⠀⠱⡀⠀⠀⠀⠀⠀⢀⠎⠀⠀⠀⠀⠀⠀⠀⢀⠇⠀⠀⠀⠀│       
+        │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢣⠀⠀⠀⠀⠀⠀⠀⠀⢣⠀⠀⠀⠀⠀⡎⠀⠀⠀⠀⠀⠀⠀⠀⡎⠀⠀⠀⠀⠀│       
+        │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⢇⠀⠀⠀⠀⠀⠀⠀⠈⢇⠀⠀⠀⡼⠀⠀⠀⠀⠀⠀⠀⠀⡼⠀⠀⠀⠀⠀⠀│       
+        │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⣆⠀⠀⠀⠀⠀⠀⠀⠈⣆⠀⡰⠁⠀⠀⠀⠀⠀⠀⠀⡰⠁⠀⠀⠀⠀⠀⠀│       
+        │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⡆⠀⠀⠀⠀⠀⠀⠀⠈⡶⠁⠀⠀⠀⠀⠀⠀⠀⡰⠁⠀⠀⠀⠀⠀⠀⠀│       
+        │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⢆⠀⠀⠀⠀⠀⢀⡰⠉⢆⠀⠀⠀⠀⠀⢀⡰⠁⠀⠀⠀⠀⠀⠀⠀⠀│       
+     -1 │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠱⢄⣀⣀⡤⠎⠀⠀⠀⠱⢄⣀⣀⡤⠎⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│       
+        └────────────────────────────────────────┘       
+        ⠀0⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀7⠀       
+        ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀x⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
 ```
 
-Stair-stepped lines:
-
-```cpp
-auto [sx, sy] = compute_stair_lines(X, Y, /*post_style=*/false);
-Plot p = lineplot(sx, sy, nullptr, o);
-```
+*See [Examples: lineplot](examples.md#lineplot) for the complete runnable program.*
 
 ## scatterplot
 
@@ -49,20 +64,37 @@ Plot scatterplot(const std::vector<double>& x, const std::vector<double>& y,
                  const std::vector<double>* z, const Options& o);
 ```
 
-Markers are per-point annotations, so a scatter plot is built by drawing
-points and then annotating them:
-
-```cpp
-Plot p = scatterplot(x, y, nullptr, o);
-for (std::size_t i = 0; i < x.size(); ++i)
-    annotate(p.can(), x[i], y[i], u8(marker_char(Marker::Circle)),
-             p.next_color(), p.can().blend);
-```
+Markers are per-point annotations, built by drawing points and then annotating
+them onto the canvas using `annotate()`.
 
 Marker names (as used by Julia's `marker = ...`): `circle`, `rect`, `diamond`,
 `hexagon`, `cross`, `xcross`, `utriangle`, `dtriangle`, `rtriangle`,
 `ltriangle`, `pentagon`, `star4`, `star5`, `star6`, `star8`, `vline`, `hline`,
 `+`, `x`. Use `marker_from_name` to map a name to a `Marker`.
+
+```
+      ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀scatterplot⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀      
+      ┌────────────────────────────────────────────────────────────┐      
+    1 │⠀⠀⠀⚬⚬⚬⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⚬⚬⚬⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│ sin  
+      │⠀⠀⚬⠀⠀⠀⚬⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⚬⠀⠀⠀⚬⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│ cos/2
+      │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│      
+      │◇⚬⠀⠀⠀⠀⠀⚬⠀⠀⠀⠀⠀⠀⠀⠀⠀◇◇◇⚬⠀⠀⠀⠀⠀⚬⠀⠀⠀⠀⠀⠀⠀⠀⠀◇◇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│      
+      │⠀◇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀◇⠀⠀⠀◇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀◇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│      
+      │⚬⠀◇⠀⠀⠀⠀⠀⚬⠀⠀⠀⠀⠀⠀⠀◇⠀⠀⚬⠀◇⠀⠀⠀⠀⠀⚬⠀⠀⠀⠀⠀⠀◇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│      
+      │⠀⠀⠀◇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀◇⠀⠀⠀⠀⠀⠀◇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀◇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│      
+      │⚬⠤⠤⠤◇⠤⠤⠤⠤⚬⠤⠤⠤⠤◇⠤⠤⠤⚬⠤⠤⠤⠤◇⠤⠤⠤⠤⚬⠤⠤⠤◇⠤⠤⠤⠤⚬⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤│      
+      │⠀⠀⠀⠀⠀◇⠀⠀⠀⠀⠀⠀⠀◇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀◇⠀⠀⠀⠀⠀⠀⠀◇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│      
+      │⠀⠀⠀⠀⠀⠀◇⠀⠀⠀⚬⠀◇⠀⠀⠀⠀⚬⠀⠀⠀⠀⠀⠀⠀◇⠀⠀⠀⚬⠀◇⠀⠀⠀⠀⚬⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│      
+      │⠀⠀⠀⠀⠀⠀⠀◇⠀⠀⠀◇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀◇⠀⠀⠀◇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│      
+      │⠀⠀⠀⠀⠀⠀⠀⠀◇◇◇⚬⠀⠀⠀⠀⚬⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀◇◇◇⚬⠀⠀⠀⠀⚬⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│      
+      │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│      
+      │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⚬⠀⠀⠀⚬⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⚬⠀⠀⚬⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│      
+   -1 │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⚬⚬⚬⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⚬⚬⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│      
+      └────────────────────────────────────────────────────────────┘      
+      ⠀0⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀20⠀
+```
+
+*See [Examples: scatterplot](examples.md#scatterplot) for the complete runnable program.*
 
 ## barplot
 
@@ -75,7 +107,28 @@ void barplot_addrow(Plot& p, const std::vector<double>& heights,
 ```
 
 Horizontal bars. `o.maximum` fixes the scale maximum; `o.color` sets the bar
-colour when it is not `INVALID_COLOR`.
+colour when it is not `INVALID_COLOR`. Use `barplot_addrow` to append additional rows.
+
+```
+                           barplot                  
+         ┌                                        ┐ 
+   alpha ┤■■■■ 0.1                                  
+    beta ┤■■■■■■■■■■■■■■■■■■■ 0.5                   
+   gamma ┤■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 0.9   
+   delta ┤■■■■■■■■■■■■ 0.3                          
+         └                                        ┘ 
+                           barplot                  
+         ┌                                        ┐ 
+   alpha ┤■■■■ 0.1                                  
+    beta ┤■■■■■■■■■■■■■■■■■■■ 0.5                   
+   gamma ┤■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 0.9   
+   delta ┤■■■■■■■■■■■■ 0.3                          
+         ┤■■■■■■■■■■■■■■■■■■■■■■■■■■■ 0.7           
+         ┤■■■■■■■■ 0.2                              
+         └                                        ┘
+```
+
+*See [Examples: barplot](examples.md#barplot) for the complete runnable program.*
 
 ## histogram
 
@@ -88,6 +141,29 @@ Plot histogram(const std::vector<double>& x, bool closed_right, bool vertical,
 orientation, `stats` appends a mean/median/… column, `nbins = 0` lets the
 implementation choose.
 
+```
+                                 histogram                 
+                ┌                                        ┐ 
+   [-3.5, -3.0) ┤▎ 2                                       
+   [-3.0, -2.5) ┤▍ 4                                       
+   [-2.5, -2.0) ┤██▍ 26                                    
+   [-2.0, -1.5) ┤███████▋ 87                               
+   [-1.5, -1.0) ┤██████████████▊ 170                       
+   [-1.0, -0.5) ┤██████████████████████████▌ 303           
+   [-0.5,  0.0) ┤████████████████████████████████▊ 375     
+   [ 0.0,  0.5) ┤███████████████████████████████████  399  
+   [ 0.5,  1.0) ┤█████████████████████████▎ 287            
+   [ 1.0,  1.5) ┤██████████████████▌ 211                   
+   [ 1.5,  2.0) ┤███████▉ 91                               
+   [ 2.0,  2.5) ┤██▊ 33                                    
+   [ 2.5,  3.0) ┤▊ 10                                      
+   [ 3.0,  3.5) ┤▎ 2                                       
+                └                                        ┘ 
+                                   value
+```
+
+*See [Examples: histogram](examples.md#histogram) for the complete runnable program.*
+
 ## boxplot
 
 ```cpp
@@ -99,7 +175,25 @@ void boxplot_add(Plot& p, const std::vector<double>& d,
 ```
 
 `o.series_colors` colours the boxes; otherwise `color` / the colour cycle is
-used.
+used. Additional series can be added with `boxplot_add`.
+
+```
+                             boxplot                  
+           ┌                                        ┐ 
+                          ╷ ┌───┬──┐╷                 
+   series1                ├─┤   │  ├┤                 
+                          ╵ └───┴──┘╵                 
+                          ╷ ┌──┬───┐╷                 
+   series2                ├─┤  │   ├┤                 
+                          ╵ └──┴───┘╵                 
+                          ╷┌───┬──┐ ╷                 
+   series3                ├┤   │  ├─┤                 
+                          ╵└───┴──┘ ╵                 
+           └                                        ┘ 
+            -4                 0                   4
+```
+
+*See [Examples: boxplot](examples.md#boxplot) for the complete runnable program.*
 
 ## densityplot
 
@@ -109,6 +203,30 @@ Plot densityplot(const std::vector<double>& x, const std::vector<double>& y,
 ```
 
 2-D histogram smoothed onto a `Density` canvas.
+
+```
+                      densityplot                
+      ┌────────────────────────────────────────┐ 
+    4 │                                        │ 
+      │                                        │ 
+      │                                        │ 
+      │                       ░    ░           │ 
+      │                  ░░░░░░░░░░            │ 
+      │                ░░░░▒▒▒░▒▒░░░           │ 
+      │             ░░░░▒▓▓█▓▓▒▒▒▒░░░          │ 
+      │            ░░▒▒▓▓▓█▓█▓▒░░░░░           │ 
+      │          ░░░▒▒▒▒▒█▓▓▓▓▒░░░░            │ 
+      │         ░░░░░▒▒▒▒▒▒░░░░░               │ 
+      │            ░░░░░░░░░░                  │ 
+      │               ░                        │ 
+      │                                        │ 
+      │                                        │ 
+   -4 │                                        │ 
+      └────────────────────────────────────────┘ 
+       -4                                     4
+```
+
+*See [Examples: densityplot](examples.md#densityplot) for the complete runnable program.*
 
 ## heatmap
 
@@ -126,17 +244,28 @@ struct HeatmapArgs {
 Plot heatmap(const HeatmapArgs& a, const Options& o);
 ```
 
-```cpp
-HeatmapArgs a;
-a.A = A;
-a.nrow = nrow;
-a.ncol = ncol;
+Renders a 2-D matrix as coloured blocks with an optional colorbar.
 
-Options o;
-o.colormap = "viridis";
-o.colorbar = true;
-Plot p = heatmap(a, o);
 ```
+                    heatmap                  
+      ┌────────────────────────────────┐  2  
+   24 │▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄│ ┌──┐
+      │▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄│ │▄▄│
+      │▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄│ │▄▄│
+      │▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄│ │▄▄│
+      │▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄│ │▄▄│
+      │▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄│ │▄▄│
+      │▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄│ │▄▄│
+      │▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄│ │▄▄│
+      │▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄│ │▄▄│
+      │▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄│ │▄▄│
+      │▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄│ │▄▄│
+    1 │▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄│ └──┘
+      └────────────────────────────────┘ -2  
+       1                             32
+```
+
+*See [Examples: heatmap](examples.md#heatmap) for the complete runnable program.*
 
 ## contourplot
 
@@ -149,6 +278,30 @@ Plot contourplot(const std::vector<double>& x, const std::vector<double>& y,
 `A` is `nx * ny` row-major. `o.levels` sets the number of iso-lines;
 `xstep`/`ystep` give the sampling step (0 = derive from the axes).
 
+```
+      ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀contourplot⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀     
+      ┌────────────────────────────────────────┐  1  
+    2 │⠀⠉⠑⠒⠒⠒⠊⠉⠀⡠⠞⠀⠀⠘⠤⣀⠈⠉⠒⠒⠒⠒⠊⠁⢀⡤⠎⠀⠀⠳⢄⡀⠉⠉⠒⠒⠒⠒⠉⠀│ ┌──┐
+      │⠉⠉⠉⣉⣉⡉⠉⠉⠉⠀⠀⠀⠀⠀⠀⠀⠉⠉⠉⣉⣉⡉⠉⠉⠁⠀⠀⠀⠀⠀⠀⠈⠉⠉⠉⣉⣉⠉⠉⠉│ │▄▄│
+      │⠉⢉⣉⣁⣀⣈⣉⠉⠉⠒⢄⠀⠀⢠⠔⠋⠉⢉⣉⣀⣀⣈⡉⠉⠉⠲⡄⠀⠀⡠⠔⠋⠉⣉⣉⣀⣀⣉⡉⠉│ │▄▄│
+      │⡔⠁⠀⠀⠀⠀⠀⠑⢆⠀⠘⡄⠀⡎⠀⢀⠖⠁⠀⠀⠀⠀⠈⠑⡄⠀⢸⠀⢀⠇⠀⡠⠊⠁⠀⠀⠀⠀⠈⢣│ │▄▄│
+      │⠀⠀⠀⠀⠀⠀⠀⠀⢸⠀⠀⡇⠀⡇⠀⡏⠀⠀⠀⠀⠀⠀⠀⠀⢸⠀⢸⠀⢸⠀⠀⡇⠀⠀⠀⠀⠀⠀⠀⠀│ │▄▄│
+      │⢆⡀⠀⠀⠀⠀⠀⣀⠞⠀⢠⠃⠀⢇⠀⠸⢄⡀⠀⠀⠀⠀⢀⣠⠇⠀⣸⠀⠘⡆⠀⠣⢄⠀⠀⠀⠀⠀⢀⡰│ │▄▄│
+      │⣀⠈⠉⠑⠒⠊⠉⠁⣀⡤⠎⠀⠀⠘⠦⣀⣀⠈⠉⠒⠒⠊⠉⢀⣀⡤⠃⠀⠀⠑⠤⣀⡀⠉⠉⠒⠒⠉⠉⢀│ │▄▄│
+      │⠀⣉⣉⣉⣉⣉⣉⣉⠀⠀⠀⠀⠀⠀⠀⠀⠀⣉⣉⣉⣉⣉⣉⡁⠀⠀⠀⠀⠀⠀⠀⠀⢈⣉⣉⣉⣉⣉⣉⡁│ │▄▄│
+      │⠉⣀⣀⡤⠤⢄⣀⡀⠉⠓⢆⠀⠀⢠⠖⠉⠉⢀⣀⠤⠤⢄⡀⠈⠉⠓⡄⠀⠀⢠⠒⠉⠁⣀⣀⠤⠤⣀⣀⠈│ │▄▄│
+      │⠖⠁⠀⠀⠀⠀⠀⠉⢢⠀⠘⡄⠀⡎⠀⢠⠊⠁⠀⠀⠀⠀⠈⠑⡆⠀⢹⠀⢠⠇⠀⡔⠊⠀⠀⠀⠀⠀⠈⠱│ │▄▄│
+      │⠀⠀⠀⠀⠀⠀⠀⠀⢸⠀⠀⡇⠀⡇⠀⡇⠀⠀⠀⠀⠀⠀⠀⠀⢸⠀⢸⠀⢸⠀⠀⡇⠀⠀⠀⠀⠀⠀⠀⠀│ │▄▄│
+      │⠧⣀⠀⠀⠀⠀⠀⣠⠞⠀⢠⠃⠀⢇⠀⠘⢆⣀⠀⠀⠀⠀⢀⡠⠃⠀⢸⠀⠘⡆⠀⠓⢄⡀⠀⠀⠀⠀⢀⡼│ │▄▄│
+      │⣀⣈⣉⡉⠉⢉⣉⣀⣀⠤⠊⠀⠀⠘⠢⣄⣀⣈⣉⠉⠉⢉⣁⣀⣀⠴⠃⠀⠀⠙⠢⣄⣀⣉⣉⠉⠉⣉⣁⣀│ │▄▄│
+      │⣀⣀⣀⣉⣉⣁⣀⣀⣀⠀⠀⠀⠀⠀⠀⠀⣀⣀⣀⣉⣉⣁⣀⣀⡀⠀⠀⠀⠀⠀⠀⢀⣀⣀⣀⣉⣉⣀⣀⣀│ │▄▄│
+   -2 │⠀⣀⠤⠤⠤⠤⢄⣀⠀⠙⢆⠀⠀⣠⠒⠉⢀⣀⠤⠤⠤⠤⢄⡀⠈⠓⡆⠀⠀⡰⠊⠁⣀⣀⠤⠤⠤⠤⣀⠀│ └──┘
+      └────────────────────────────────────────┘ -1  
+      ⠀-2⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀2⠀
+```
+
+*See [Examples: contourplot](examples.md#contourplot) for the complete runnable program.*
+
 ## surfaceplot
 
 ```cpp
@@ -160,7 +313,7 @@ struct SurfaceArgs {
     bool cmapped = true;
     ColorType color = INVALID_COLOR;
     bool lines = false;
-    std::string colormap;
+    std::string colormap = "viridis";
 };
 
 Plot surfaceplot(const SurfaceArgs& s, const Options& o);
@@ -169,6 +322,29 @@ Plot surfaceplot(const SurfaceArgs& s, const Options& o);
 `zscale_mode`: `0` scales the z axis to the aspect ratio, `1` keeps it
 identity, `2` uses `zmin`/`zmax`. `lines = true` draws the wireframe instead of
 the shaded surface.
+
+```
+    ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀surfaceplot⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀     
+    ┌────────────────────────────────────────┐  20 
+    │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│ ┌──┐
+    │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│ │▄▄│
+    │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│ │▄▄│
+    │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│ │▄▄│
+    │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⡾⣿⡿⣷⣄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│ │▄▄│
+    │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣴⣿⣾⣷⣽⣿⣿⣧⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│ │▄▄│
+    │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣸⣿⣿⣾⣿⣿⣿⣿⣿⣇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│ │▄▄│
+    │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣿⡿⡿⡿⠿⣿⠟⡿⢿⣿⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│ │▄▄│
+    │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣼⣫⠳⣌⢌⢌⠔⣨⠔⡣⣻⣧⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│ │▄▄│
+    │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠸⣿⢽⡳⣔⢦⠢⢊⢔⢎⢎⢽⣾⠇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│ │▄▄│
+    │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠹⣿⢏⢣⡡⡣⡗⡡⡗⣳⣽⠏⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│ │▄▄│
+    │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠯⣗⢝⢎⢜⢮⢺⡺⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│ │▄▄│
+    │⠀⠀⠀⠀⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠪⡗⡩⣗⠝⡕⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│ │▄▄│
+    │⠀⠀⣀⠤⠧⢄⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⡮⢊⠎⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│ │▄▄│
+    │⠐⠉⠀⠀⠀⠀⠈⠑⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│ └──┘
+    └────────────────────────────────────────┘ -4
+```
+
+*See [Examples: surfaceplot](examples.md#surfaceplot) for the complete runnable program.*
 
 ## isosurface
 
@@ -182,6 +358,29 @@ Plot isosurface(const std::vector<double>& x, const std::vector<double>& y,
 `o.centroid` plots triangle centroids, `o.cull` hides back faces, `o.legacy`
 selects the legacy lookup table.
 
+```
+    ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀isosurface⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀ 
+    ┌────────────────────────────────────────┐ 
+    │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│ 
+    │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│ 
+    │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│ 
+    │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⢀⠤⠠⠔⠀⡂⠢⠄⡤⡀⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│ 
+    │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⡐⠖⠩⠀⢈⠀⠁⠀⠄⠈⠀⡁⠀⠍⠲⢂⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│ 
+    │⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠐⠇⠀⠓⠤⠀⢀⠀⠁⠀⠄⠈⠀⡀⠀⠤⠚⠀⠸⠂⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀│ 
+    │⠀⠀⠀⠀⠀⠀⠀⠀⠀⣼⠀⠔⢄⠄⢀⠀⠁⠐⠒⠀⠀⠒⠂⠈⠀⡀⠠⡠⠢⠀⣧⠀⠀⠀⠀⠀⠀⠀⠀⠀│ 
+    │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠎⠐⠠⠀⠀⠈⠐⠰⠀⠀⠠⠆⠀⠀⠆⠂⠁⠀⠀⠄⠂⠱⠀⠀⠀⠀⠀⠀⠀⠀⠀│ 
+    │⠀⠀⠀⠀⠀⠀⠀⠀⠀⢳⡁⠠⠀⡈⠀⠐⠀⠠⡄⠀⠀⢠⠄⠀⠂⠀⢁⠀⠄⢈⠜⠀⠀⠀⠀⠀⠀⠀⠀⠀│ 
+    │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠠⣐⠀⠄⠀⡁⠀⠀⠒⠀⠀⠒⠀⠀⢈⠀⠠⠀⣂⠄⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀│ 
+    │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠡⠔⣀⠠⠀⢀⡍⠀⠀⢩⡀⠀⠄⣀⠢⠌⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│ 
+    │⠀⠀⠀⢀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠈⠚⠐⠤⠐⠆⠤⠂⠓⠁⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│ 
+    │⠀⠀⠀⢸⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│ 
+    │⠀⢀⡠⠜⠤⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│ 
+    │⠊⠁⠀⠀⠀⠀⠉⠂⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│ 
+    └────────────────────────────────────────┘
+```
+
+*See [Examples: isosurface](examples.md#isosurface) for the complete runnable program.*
+
 ## polarplot
 
 ```cpp
@@ -193,6 +392,31 @@ Plot polarplot(const std::vector<double>& theta, const std::vector<double>& r,
 `degrees` labels the angular axis in degrees, `num_rad_lab` is the number of
 radial labels, `ang_rad_lab` their angular offset, `scatter` draws points
 instead of a line.
+
+```
+        ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀polarplot⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀   
+        ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀90°⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀   
+        ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀   
+        ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⡤⠤⠒⠒⠉⠉⠉⠉⠉⡏⠉⠉⠉⠉⠓⠒⠦⠤⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀   
+        ⠀⠀⠀⠀⠀⠀⠀⢀⡤⠒⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠒⠤⡀⠀⠀⠀⠀⠀⠀⠀   
+        ⠀⠀⠀⠀⠀⡠⠞⠓⢄⠀⠀⠀⠀⠀⠀⠀⣀⣀⣀⣀⣀⣇⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠜2⢄⠀⠀⠀⠀⠀   
+        ⠀⠀⠀⣠⠊⠀⠀⠀⠀⠉⠢⣀⠤⠒⠉⠉⠀⠀⠀⠀⠀⡇⠀⠉⠑⠒⢄⡀⠀⠀⢀⡠⠊⠁⠀⠀⠀⠱⣄⠀⠀⠀   
+        ⠀⠀⡴⠁⠀⠀⠀⠀⢀⡠⠊⠀⠑⠤⡀⠀⠀⠀⠀⠀⠀⡇⠀⠀⠀⠀⠀⠈1⡔⠁⠀⠀⠀⠀⠀⠀⠀⠈⢦⠀⠀   
+        ⠀⡸⠁⠀⠀⠀⠀⡰⠁⠀⠀⠀⠀⠀⠈⠒⢄⠀⠀⠀⠀⡇⠀⠀⠀⢀⠔⠊⠀⠈⢢⠀⠀⠀⠀⠀⠀⠀⠀⠈⣇⠀   
+        ⠀⡇⠀⠀⠀⠀⡰⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⡩⠶⣒⠢⣇⢀⡠⠊⠁⠀⠀⠀⠀⠘⡄⠀⠀⠀⠀⠀⠀⠀⠀⢸⠀   
+   180° ⠀⡧⠤⠤⠤⠤⡧⠤⠤⠤⠤⠤⠤⠤⠤⢤⠮⠤⠤⠤⡵0⡥⠤⠤⠤⠤⠤⠤⠤⢴⠥⠤⠤⠤⠤⠤⠤⠤⠤⢼⠀ 0°
+        ⠀⡇⠀⠀⠀⠀⡇⠀⠀⠀⠀⠀⠀⠀⠀⠘⡄⢀⠔⠊⠀⡇⠈⠒⢄⠀⠀⠀⠀⢠⠊⠀⠀⠀⠀⠀⠀⠀⠀⠀⣾⠀   
+        ⠀⢱⡀⠀⠀⠀⢣⠀⠀⠀⠀⠀⠀⠀⢀⡠⠛⠥⣀⠀⠀⡇⠀⠀⠀⠉⢢⣠⠔⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⣸⡏⠀   
+        ⠀⠀⠳⡀⠀⠀⠀⠣⡀⠀⠀⠀⡠⠔⠁⠀⠀⠀⠀⠉⠉⡗⠒⠒⠒⠉⠁⠀⠑⠤⡀⠀⠀⠀⠀⠀⠀⢀⢔⠟⠀⠀   
+        ⠀⠀⠀⠙⢄⠀⠀⠀⠈⢆⠔⠊⠀⠀⠀⠀⠀⠀⠀⠀⠀⡇⠀⠀⠀⠀⠀⠀⠀⠀⠈⠒⢄⠀⠀⣀⡠⡳⠋⠀⠀⠀   
+        ⠀⠀⠀⠀⠀⠑⢦⡠⠊⠁⠑⠢⢄⡀⠀⠀⠀⠀⠀⠀⠀⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡠⠝⢪⡤⠊⠀⠀⠀⠀⠀   
+        ⠀⠀⠀⠀⠀⠀⠀⠈⠓⠤⣀⠀⠀⠈⠑⠢⠤⢄⣀⣀⠀⡇⠀⣀⣀⣀⣀⡠⠤⠒⠒⣉⠤⠒⠁⠀⠀⠀⠀⠀⠀⠀   
+        ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠓⠒⠤⠤⣀⣀⣀⣀⣉⣏⣉⣀⣀⣀⡤⠤⠖⠒⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀   
+        ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀   
+        ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀270°⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+```
+
+*See [Examples: polarplot](examples.md#polarplot) for the complete runnable program.*
 
 ## spy
 
@@ -207,6 +431,21 @@ Plot spy(const SpyData& d, const Options& o, bool show_zeros);
 ```
 
 Sparsity pattern of a matrix; `o.maxwidth` / `o.maxheight` cap the canvas.
+`show_zeros = false` colors positive entries red and negative entries blue.
+
+```
+      ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀spy⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀    
+      ┌─────────────────────────┐    
+   20 │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠠⢀⠠⠐⠀⠀⡀⠀⠀⠀│ > 0
+      │⠀⠈⠀⠀⠀⠀⠀⠂⠀⠀⠀⠀⢠⠠⠐⠈⠀⠀⠀⠀⠀⠀⠀⠀⠀│ < 0
+      │⠀⠀⠀⠀⠀⠀⠀⠀⢀⠢⠐⠈⠀⠀⠠⠀⠀⠀⠀⠀⡀⠀⠀⠀⠀│    
+      │⠈⠀⠀⠀⢀⠠⠒⠈⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│    
+    1 │⣀⠠⠘⠈⠀⠀⠀⠀⠂⠀⠀⠀⠀⠠⠀⠀⠀⠀⠀⡀⠀⠀⠀⠀⠀│    
+      └─────────────────────────┘    
+      ⠀1⠀⠀⠀⠀⠀⠀⠀⠀35 ≠ 0⠀⠀⠀⠀⠀⠀⠀⠀50⠀
+```
+
+*See [Examples: spy](examples.md#spy) for the complete runnable program.*
 
 ## imageplot
 
@@ -224,3 +463,20 @@ average until it fits. A trailing odd row keeps only the upper pixel.
 
 Julia's version delegates to `ImageInTerminal` (sixel when available); this
 port always uses the half-block encoding, so no terminal protocol is needed.
+
+```
+             imageplot         
+    ┌                        ┐ 
+     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  
+    └                        ┘
+```
+
+*See [Examples: imageplot](examples.md#imageplot) for the complete runnable program.*
+
