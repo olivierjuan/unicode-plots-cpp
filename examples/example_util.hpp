@@ -10,6 +10,11 @@
 #include "unicodeplots/plot.hpp"
 
 namespace ex {
+struct InitTrueColor {
+    InitTrueColor() { unicodeplots::truecolors(); }
+};
+inline InitTrueColor init_true_color;
+
 
 // `range(a, b; length = n)` / `LinRange`.
 inline std::vector<double> linspace(double a, double b, int n) {

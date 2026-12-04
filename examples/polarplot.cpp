@@ -13,6 +13,7 @@ int main() {
     Options o;
     o.title = "polarplot";
     o.border = BorderStyle::Solid;
+    o.color = ansi_color(std::string_view("cyan"));
 
     const std::vector<double> theta = ex::linspace(0.0, 4.0 * Pi, 40);
     std::vector<double> r(theta.size());

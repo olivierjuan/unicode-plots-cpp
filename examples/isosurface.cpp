@@ -29,6 +29,7 @@ int main() {
     o.zoom = 2.0;
     o.centroid = false;
     o.cull = true;
+    o.color = ansi_color(std::string_view("cyan"));
 
     Plot p = isosurface(x, x, x, V, n, n, n, o);
     ex::show(p);
